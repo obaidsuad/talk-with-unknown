@@ -1,0 +1,976 @@
+<!DOCTYPE html>
+<html lang="bn" data-theme="dark" data-chat-theme="crimson" data-pattern="dots">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Talk with unknown — Ultimate Anonymous Chat</title>
+  <meta name="theme-color" content="#09090b" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg: #09090b;
+      --bg-subtle: #111114;
+      --surface: rgba(20, 20, 25, 0.8);
+      --surface-solid: #16161b;
+      --surface-hover: #1e1e24;
+      --bubble-in: #1b1b22;
+      --bubble-out: linear-gradient(135deg, #e11d48 0%, #be123c 100%);
+      --text: #fafafa;
+      --text-secondary: #a1a1aa;
+      --text-muted: #71717a;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.14);
+      --accent: #f43f5e;
+      --accent-bg: rgba(244, 63, 94, 0.12);
+      --accent-border: rgba(244, 63, 94, 0.35);
+      --accent-glow: rgba(225, 29, 72, 0.32);
+      --ambient-1: rgba(225, 29, 72, 0.14);
+      --ambient-2: rgba(159, 18, 57, 0.12);
+      --ok: #10b981;
+      --shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+    }
+
+    html[data-chat-theme="ocean"] { --bubble-out: linear-gradient(135deg, #0284c7, #2563eb); --accent: #38bdf8; --accent-bg: rgba(56,189,248,0.12); --accent-border: rgba(56,189,248,0.35); --accent-glow: rgba(37,99,235,0.34); --ambient-1: rgba(2,132,199,0.16); --ambient-2: rgba(37,99,235,0.14); }
+    html[data-chat-theme="aurora"] { --bubble-out: linear-gradient(135deg, #059669, #0d9488); --accent: #34d399; --accent-bg: rgba(52,211,153,0.12); --accent-border: rgba(52,211,153,0.35); --accent-glow: rgba(16,185,129,0.32); --ambient-1: rgba(5,150,105,0.16); --ambient-2: rgba(13,148,136,0.14); }
+    html[data-chat-theme="violet"] { --bubble-out: linear-gradient(135deg, #7c3aed, #4f46e5); --accent: #a78bfa; --accent-bg: rgba(167,139,250,0.12); --accent-border: rgba(167,139,250,0.35); --accent-glow: rgba(124,58,237,0.34); --ambient-1: rgba(124,58,237,0.16); --ambient-2: rgba(79,70,229,0.14); }
+    html[data-chat-theme="sunset"] { --bubble-out: linear-gradient(135deg, #f97316, #e11d48); --accent: #fb923c; --accent-bg: rgba(251,146,60,0.12); --accent-border: rgba(251,146,60,0.35); --accent-glow: rgba(249,115,22,0.32); --ambient-1: rgba(249,115,22,0.16); --ambient-2: rgba(225,29,72,0.14); }
+    html[data-chat-theme="cyber"] { --bubble-out: linear-gradient(135deg, #ec4899, #8b5cf6); --accent: #f472b6; --accent-bg: rgba(244,114,182,0.12); --accent-border: rgba(244,114,182,0.35); --accent-glow: rgba(236,72,153,0.34); --ambient-1: rgba(236,72,153,0.16); --ambient-2: rgba(139,92,246,0.14); }
+    html[data-chat-theme="gold"] { --bubble-out: linear-gradient(135deg, #d97706, #b45309); --accent: #fbbf24; --accent-bg: rgba(251,191,36,0.12); --accent-border: rgba(251,191,36,0.35); --accent-glow: rgba(217,119,6,0.32); --ambient-1: rgba(217,119,6,0.15); --ambient-2: rgba(180,83,9,0.12); }
+    html[data-chat-theme="mono"] { --bubble-out: linear-gradient(135deg, #52525b, #27272a); --accent: #e4e4e7; --accent-bg: rgba(228,228,231,0.1); --accent-border: rgba(228,228,231,0.3); --accent-glow: rgba(161,161,170,0.25); --ambient-1: rgba(113,113,122,0.12); --ambient-2: rgba(63,63,70,0.12); }
+
+    html[data-theme="light"] {
+      --bg: #f8fafc; --bg-subtle: #ffffff; --surface: rgba(255,255,255,0.9); --surface-solid: #ffffff;
+      --surface-hover: #f1f5f9; --bubble-in: #f1f5f9; --text: #0f172a; --text-secondary: #475569;
+      --text-muted: #64748b; --border: rgba(15,23,42,0.08); --border-strong: rgba(15,23,42,0.14);
+      --shadow: 0 20px 50px rgba(15,23,42,0.08);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+      background: var(--bg); color: var(--text); min-height: 100vh; overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+    .ambient-glow {
+      position: fixed; inset: 0; z-index: 0; pointer-events: none;
+      background: radial-gradient(600px circle at 10% 10%, var(--ambient-1), transparent 55%),
+                  radial-gradient(550px circle at 90% 85%, var(--ambient-2), transparent 55%);
+    }
+
+    /* Wallpaper patterns for chat area */
+    html[data-pattern="dots"] .messages { background-image: radial-gradient(var(--border-strong) 1px, transparent 1px); background-size: 20px 20px; }
+    html[data-pattern="grid"] .messages { background-image: linear-gradient(var(--border) 1px, transparent 1px), linear-gradient(90deg, var(--border) 1px, transparent 1px); background-size: 32px 32px; }
+    html[data-pattern="waves"] .messages { background-image: repeating-radial-gradient(circle at 0 0, transparent 0, var(--border) 1px, transparent 2px, transparent 24px); }
+
+    @keyframes slideUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes msgPop { from { opacity: 0; transform: translateY(8px) scale(0.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    @keyframes pulseDot { 0%, 80%, 100% { transform: translateY(0); opacity: 0.4; } 40% { transform: translateY(-4px); opacity: 1; } }
+    @keyframes livePulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(16,185,129,0.5); } 50% { box-shadow: 0 0 0 6px rgba(16,185,129,0); } }
+
+    .app { position: relative; z-index: 1; max-width: 1440px; margin: 0 auto; min-height: 100vh; padding: 14px; display: grid; grid-template-columns: 310px 1fr; gap: 14px; }
+    .glass { background: var(--surface); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow); }
+
+    .sidebar { display: flex; flex-direction: column; padding: 16px; gap: 12px; height: calc(100vh - 28px); position: sticky; top: 14px; }
+    .brand { display: flex; align-items: center; gap: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+    .logo-wrap { width: 40px; height: 40px; border-radius: 12px; background: var(--accent-bg); border: 1px solid var(--accent-border); display: flex; align-items: center; justify-content: center; }
+    .brand-name { font-weight: 800; font-size: 0.98rem; letter-spacing: -0.02em; }
+    .brand-tag { font-size: 0.7rem; color: var(--text-muted); }
+
+    .status-strip { display: flex; align-items: center; justify-content: space-between; padding: 9px 13px; border-radius: var(--radius-md); background: var(--bg-subtle); border: 1px solid var(--border); font-size: 0.78rem; font-weight: 600; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); display: inline-block; margin-right: 7px; animation: livePulse 2s infinite; }
+
+    .section-label { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); font-weight: 700; }
+    .history-list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; padding-right: 2px; }
+    .history-card { padding: 10px 12px; border-radius: var(--radius-md); background: transparent; border: 1px solid transparent; cursor: pointer; transition: 0.16s ease; }
+    .history-card:hover { background: var(--surface-hover); border-color: var(--border); }
+    .history-card.active { background: var(--accent-bg); border-color: var(--accent-border); }
+    .history-top { display: flex; justify-content: space-between; align-items: center; font-size: 0.82rem; font-weight: 700; gap: 6px; }
+    .history-id { font-family: "JetBrains Mono", monospace; font-size: 0.66rem; color: var(--text-muted); }
+    .history-preview { font-size: 0.73rem; color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 3px; }
+
+    .footer-credit { text-align: center; font-size: 0.71rem; color: var(--text-muted); padding-top: 10px; border-top: 1px solid var(--border); }
+    .footer-credit strong { color: var(--text-secondary); }
+
+    .main { display: flex; flex-direction: column; overflow: hidden; height: calc(100vh - 28px); }
+    .topbar { padding: 12px 18px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .topbar-group { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    .status-badge { font-size: 0.84rem; font-weight: 700; }
+
+    .btn {
+      border: 1px solid var(--border); background: var(--surface-solid); color: var(--text);
+      padding: 7px 12px; border-radius: var(--radius-sm); font-family: inherit; font-size: 0.79rem;
+      font-weight: 600; cursor: pointer; transition: 0.15s ease; display: inline-flex; align-items: center; gap: 5px;
+    }
+    .btn:hover { background: var(--surface-hover); border-color: var(--border-strong); transform: translateY(-1px); }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary { background: var(--bubble-out); color: #fff; border: 1px solid rgba(255,255,255,0.12); box-shadow: 0 6px 20px var(--accent-glow); }
+    .btn-danger { background: rgba(225,29,72,0.12); color: #f43f5e; border-color: rgba(244,63,94,0.35); }
+    .select-pill { padding: 6px 10px; border-radius: var(--radius-sm); border: 1px solid var(--border); background: var(--surface-solid); color: var(--text); font-family: inherit; font-size: 0.78rem; font-weight: 600; outline: none; cursor: pointer; }
+
+    .lobby { flex: 1; overflow-y: auto; padding: 24px 20px; display: flex; justify-content: center; align-items: flex-start; }
+    .lobby-wrap { width: 100%; max-width: 780px; display: flex; flex-direction: column; gap: 14px; animation: slideUp 0.3s ease; }
+
+    .hero-box { padding: 24px; border-radius: var(--radius-lg); background: var(--bg-subtle); border: 1px solid var(--border); }
+    .hero-pill { display: inline-flex; padding: 4px 10px; border-radius: 999px; background: var(--accent-bg); border: 1px solid var(--accent-border); color: var(--accent); font-size: 0.7rem; font-weight: 700; margin-bottom: 10px; }
+    .hero-box h1 { font-size: 1.75rem; font-weight: 800; letter-spacing: -0.03em; }
+    .hero-box p { color: var(--text-secondary); margin-top: 6px; font-size: 0.9rem; line-height: 1.55; }
+
+    .card-panel { padding: 18px; border-radius: var(--radius-lg); background: var(--bg-subtle); border: 1px solid var(--border); }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .field-row { display: flex; gap: 9px; margin-top: 9px; flex-wrap: wrap; }
+    .input-field, select.input-field { flex: 1; min-width: 170px; padding: 10px 13px; border-radius: var(--radius-sm); border: 1px solid var(--border); background: var(--surface-solid); color: var(--text); font-family: inherit; font-size: 0.86rem; outline: none; }
+    .input-field:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-bg); }
+
+    .choice-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 9px; }
+    .tag-grid { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 9px; }
+    .choice-btn, .tag-chip {
+      padding: 8px 11px; border-radius: var(--radius-sm); border: 1px solid var(--border);
+      background: var(--surface-solid); color: var(--text-secondary); font-family: inherit;
+      font-weight: 600; font-size: 0.79rem; cursor: pointer; transition: 0.15s ease; text-align: center;
+    }
+    .choice-btn.active, .tag-chip.active { background: var(--accent-bg); color: var(--accent); border-color: var(--accent-border); }
+
+    .notice-box { padding: 16px 18px; border-radius: var(--radius-lg); background: var(--accent-bg); border: 1px solid var(--accent-border); display: flex; flex-direction: column; gap: 8px; }
+    .notice-title { font-size: 0.84rem; font-weight: 700; color: var(--accent); }
+    .notice-box ul { padding-left: 18px; color: var(--text-secondary); font-size: 0.81rem; line-height: 1.6; }
+    .agree-row { display: flex; align-items: center; gap: 9px; font-size: 0.83rem; font-weight: 600; cursor: pointer; }
+    .agree-row input { width: 16px; height: 16px; accent-color: var(--accent); }
+
+    .queue-banner { display: none; align-items: center; justify-content: space-between; padding: 12px 16px; border-radius: var(--radius-md); background: var(--accent-bg); border: 1px solid var(--accent-border); font-size: 0.85rem; font-weight: 700; color: var(--accent); }
+    .queue-banner.show { display: flex; }
+
+    /* Chat View */
+    .chat-view { display: none; flex: 1; flex-direction: column; min-height: 0; }
+    .chat-view.active { display: flex; }
+    .chat-head { padding: 12px 18px; border-bottom: 1px solid var(--border); background: var(--bg-subtle); display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .room-title { font-weight: 700; font-size: 0.94rem; }
+    .room-meta { font-size: 0.72rem; color: var(--text-muted); margin-top: 2px; }
+
+    .messages { flex: 1; overflow-y: auto; padding: 18px; display: flex; flex-direction: column; gap: 14px; }
+    .msg { max-width: 76%; display: flex; flex-direction: column; gap: 4px; animation: msgPop 0.18s ease; position: relative; }
+    .msg.me { align-self: flex-end; align-items: flex-end; }
+    .msg.them { align-self: flex-start; align-items: flex-start; }
+
+    .msg-row { display: flex; align-items: flex-end; gap: 6px; }
+    .msg.me .msg-row { flex-direction: row-reverse; }
+
+    .msg-actions { display: none; gap: 3px; background: var(--surface-solid); border: 1px solid var(--border); border-radius: 999px; padding: 2px 5px; }
+    .msg:hover .msg-actions { display: inline-flex; }
+    .act-btn { border: none; background: transparent; color: var(--text-secondary); cursor: pointer; font-size: 0.78rem; padding: 2px 4px; border-radius: 6px; }
+    .act-btn:hover { background: var(--surface-hover); color: var(--text); }
+
+    .quote-box { font-size: 0.74rem; padding: 5px 10px; border-radius: 9px; background: rgba(255,255,255,0.08); border-left: 3px solid var(--accent); color: var(--text-secondary); margin-bottom: 4px; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .bubble { padding: 10px 15px; border-radius: 16px; font-size: 0.9rem; line-height: 1.5; white-space: pre-wrap; word-break: break-word; }
+    .msg.me .bubble { background: var(--bubble-out); color: #fff; border-bottom-right-radius: 4px; box-shadow: 0 4px 16px var(--accent-glow); }
+    .msg.them .bubble { background: var(--bubble-in); color: var(--text); border: 1px solid var(--border); border-bottom-left-radius: 4px; }
+    .msg-deleted { font-style: italic; opacity: 0.6; font-size: 0.84rem; }
+
+    .link-card { display: block; margin-top: 6px; padding: 8px 11px; border-radius: 10px; background: rgba(0,0,0,0.22); border: 1px solid var(--border-strong); color: inherit; text-decoration: none; font-size: 0.78rem; word-break: break-all; }
+
+    .spoiler-wrap { position: relative; cursor: pointer; overflow: hidden; border-radius: 14px; border: 1px solid var(--border); }
+    .media-img { max-width: 280px; display: block; transition: filter 0.25s ease; }
+    .spoiler-wrap.blurred .media-img { filter: blur(18px) brightness(0.75); }
+    .spoiler-badge { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 0.78rem; font-weight: 700; color: #fff; text-shadow: 0 2px 8px #000; pointer-events: none; }
+    .spoiler-wrap:not(.blurred) .spoiler-badge { display: none; }
+
+    .audio-wrap { display: flex; align-items: center; gap: 6px; background: var(--surface-solid); border: 1px solid var(--border); padding: 6px 8px; border-radius: 12px; }
+    .speed-btn { border: 1px solid var(--border); background: var(--bg-subtle); color: var(--text); border-radius: 7px; font-size: 0.7rem; font-weight: 700; padding: 3px 6px; cursor: pointer; }
+
+    .file-chip { display: inline-flex; align-items: center; gap: 8px; padding: 9px 13px; border-radius: 12px; background: var(--surface-solid); border: 1px solid var(--border); color: var(--text); text-decoration: none; font-size: 0.82rem; font-weight: 600; }
+
+    .reactions-bar { display: flex; gap: 4px; flex-wrap: wrap; margin-top: -2px; }
+    .react-pill { font-size: 0.72rem; padding: 2px 7px; border-radius: 999px; background: var(--surface-solid); border: 1px solid var(--border-strong); cursor: pointer; }
+    .msg-meta { font-size: 0.68rem; color: var(--text-muted); padding: 0 2px; }
+
+    .typing-bar { min-height: 22px; padding: 0 18px 4px; font-size: 0.76rem; font-weight: 600; color: var(--accent); display: flex; align-items: center; gap: 6px; }
+    .dots span { display: inline-block; width: 5px; height: 5px; border-radius: 50%; background: var(--accent); animation: pulseDot 1.2s infinite; }
+    .dots span:nth-child(2) { animation-delay: 0.2s; }
+    .dots span:nth-child(3) { animation-delay: 0.4s; }
+
+    .reply-preview { display: none; align-items: center; justify-content: space-between; padding: 7px 12px; border-radius: 10px; background: var(--accent-bg); border-left: 3px solid var(--accent); font-size: 0.78rem; gap: 8px; }
+    .reply-preview.show { display: flex; }
+
+    .sticker-popover { display: none; flex-wrap: wrap; gap: 6px; padding: 8px; border-radius: 12px; background: var(--surface-solid); border: 1px solid var(--border); }
+    .sticker-popover.open { display: flex; }
+    .sticker-btn { font-size: 1.55rem; background: transparent; border: none; cursor: pointer; padding: 4px; border-radius: 8px; transition: transform 0.12s ease; }
+    .sticker-btn:hover { background: var(--surface-hover); transform: scale(1.2); }
+
+    .composer { padding: 12px 16px; border-top: 1px solid var(--border); background: var(--bg-subtle); display: flex; flex-direction: column; gap: 8px; }
+    .tools { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .tools .btn { padding: 5px 10px; font-size: 0.75rem; border-radius: 8px; }
+    .input-row { display: flex; gap: 9px; align-items: flex-end; }
+    textarea { flex: 1; resize: none; min-height: 44px; max-height: 140px; padding: 11px 14px; border-radius: var(--radius-md); border: 1px solid var(--border); background: var(--surface-solid); color: var(--text); font-family: inherit; font-size: 0.9rem; outline: none; }
+    textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-bg); }
+
+    .theme-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; }
+    .theme-option { display: flex; align-items: center; gap: 9px; padding: 9px 11px; border-radius: var(--radius-md); border: 1px solid var(--border); background: var(--surface-solid); color: var(--text); font-family: inherit; font-size: 0.82rem; font-weight: 600; cursor: pointer; }
+    .theme-option.active { border-color: var(--accent); background: var(--accent-bg); }
+    .theme-swatch { width: 24px; height: 24px; border-radius: 50%; flex-shrink: 0; border: 2px solid rgba(255,255,255,0.2); }
+
+    .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.72); backdrop-filter: blur(8px); display: none; align-items: center; justify-content: center; z-index: 50; padding: 16px; }
+    .modal-bg.open { display: flex; }
+    .modal-card { width: 100%; max-width: 440px; padding: 20px; display: flex; flex-direction: column; gap: 14px; animation: msgPop 0.2s ease; }
+    video { width: 100%; border-radius: 12px; background: #000; max-height: 260px; object-fit: cover; }
+
+    .menu-btn { display: none; }
+    @media (max-width: 920px) {
+      .app { grid-template-columns: 1fr; padding: 8px; }
+      .sidebar { position: fixed; left: -105%; top: 0; height: 100vh; width: 84%; max-width: 310px; z-index: 40; transition: 0.25s ease; border-radius: 0 20px 20px 0; }
+      .sidebar.open { left: 0; }
+      .main { height: calc(100vh - 16px); }
+      .menu-btn { display: inline-flex; }
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient-glow"></div>
+
+  <div class="app">
+    <aside class="sidebar glass" id="sidebar">
+      <div class="brand">
+        <div class="logo-wrap">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <path d="M12 3C7.03 3 3 6.58 3 11c0 2.04.86 3.9 2.28 5.32L4 21l4.94-1.64A9.86 9.86 0 0 0 12 19c4.97 0 9-3.58 9-8s-4.03-8-9-8Z" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round" fill="var(--accent-bg)" />
+            <circle cx="9" cy="11" r="1.25" fill="#fff" /><circle cx="15" cy="11" r="1.25" fill="#fff" />
+          </svg>
+        </div>
+        <div>
+          <div class="brand-name" data-i18n="appName">Talk with unknown</div>
+          <div class="brand-tag" data-i18n="brandTag">No Login • Ultimate Anonymous Chat</div>
+        </div>
+      </div>
+
+      <div class="status-strip">
+        <span><span class="dot"></span><span data-i18n="liveNetwork">Live Network</span></span>
+        <strong id="connState">Ready</strong>
+      </div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <span class="section-label" data-i18n="chatHistory">Chat History</span>
+        <button class="btn" id="clearHistoryBtn" style="padding:3px 8px;font-size:0.68rem;" data-i18n="clear">Clear</button>
+      </div>
+      <div class="history-list" id="historyList"></div>
+
+      <div class="footer-credit"><span data-i18n="developedBy">Developed by</span> <strong>MD. Obaid Hasan Suad</strong></div>
+    </aside>
+
+    <main class="main glass">
+      <div class="topbar">
+        <div class="topbar-group">
+          <button class="btn menu-btn" id="menuBtn">☰</button>
+          <span class="status-badge" id="topStatus">Lobby</span>
+        </div>
+        <div class="topbar-group">
+          <select id="uiLangSelect" class="select-pill" aria-label="Website Language">
+            <option value="bn">🌐 বাংলা</option>
+            <option value="en">🌐 English</option>
+            <option value="banglish">🌐 Banglish</option>
+            <option value="es">🌐 Español</option>
+            <option value="ar">🌐 العربية</option>
+            <option value="hi">🌐 हिन्दी</option>
+            <option value="ur">🌐 اردو</option>
+            <option value="de">🌐 Deutsch</option>
+            <option value="fr">🌐 Français</option>
+            <option value="ja">🌐 日本語</option>
+          </select>
+          <button class="btn" id="openThemeModalBtn" data-i18n="chatTheme">🎨 Theme</button>
+          <button class="btn" id="soundBtn">🔊 Sound</button>
+          <button class="btn" id="themeBtn">☀️ Light</button>
+          <button class="btn" id="lobbyBtn" data-i18n="lobby">Lobby</button>
+        </div>
+      </div>
+
+      <section class="lobby" id="lobbyView">
+        <div class="lobby-wrap">
+          <div class="hero-box">
+            <div class="hero-pill" data-i18n="heroPill">● Anonymous Real-Time Matchmaking</div>
+            <h1 data-i18n="appName">Talk with unknown</h1>
+            <p data-i18n="heroDesc">কোনো লগইন ছাড়াই চ্যাট, রিঅ্যাকশন, রিপ্লাই, অডিও/ভিডিও কল, ভয়েস স্পিড, ব্লার ফটো গার্ড, থিম ও ডিসঅ্যাপিয়ারিং মেসেজসহ।</p>
+          </div>
+
+          <div class="queue-banner" id="queueBanner">
+            <span id="queueText">Matching... 00:00</span>
+            <button class="btn btn-danger" id="cancelQueueBtn">Cancel</button>
+          </div>
+
+          <div class="card-panel">
+            <label class="section-label" for="lobbyMyNick" data-i18n="yourNickLabel">Your Nickname (Optional)</label>
+            <div class="field-row">
+              <input id="lobbyMyNick" class="input-field" type="text" maxlength="32" data-i18n-placeholder="nickPlaceholder" placeholder="যেমন: Shadow, Suad..." />
+              <button class="btn btn-primary" id="saveLobbyNickBtn" data-i18n="saveNick">Save</button>
+            </div>
+          </div>
+
+          <div class="card-panel">
+            <div class="section-label" data-i18n="interests">Interest Tags / Vibe</div>
+            <div class="tag-grid" id="interestTags">
+              <button type="button" class="tag-chip active" data-tag="General">General</button>
+              <button type="button" class="tag-chip" data-tag="Coding">Coding</button>
+              <button type="button" class="tag-chip" data-tag="Gaming">Gaming</button>
+              <button type="button" class="tag-chip" data-tag="Music">Music</button>
+              <button type="button" class="tag-chip" data-tag="Movies">Movies</button>
+              <button type="button" class="tag-chip" data-tag="Study">Study</button>
+              <button type="button" class="tag-chip" data-tag="Late Night">Late Night</button>
+            </div>
+          </div>
+
+          <div class="card-panel grid-2">
+            <div>
+              <div class="section-label" data-i18n="yourGender">Your Gender</div>
+              <div class="choice-grid" id="myGenderGroup">
+                <button type="button" class="choice-btn active" data-val="Male" data-i18n="male">Male</button>
+                <button type="button" class="choice-btn" data-val="Female" data-i18n="female">Female</button>
+                <button type="button" class="choice-btn" data-val="Other" data-i18n="other">Other</button>
+              </div>
+            </div>
+            <div>
+              <div class="section-label" data-i18n="lookingFor">Looking For</div>
+              <div class="choice-grid" id="prefGenderGroup">
+                <button type="button" class="choice-btn active" data-val="Any" data-i18n="any">Any</button>
+                <button type="button" class="choice-btn" data-val="Male" data-i18n="male">Male</button>
+                <button type="button" class="choice-btn" data-val="Female" data-i18n="female">Female</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card-panel grid-2">
+            <div>
+              <div class="section-label" style="margin-bottom:6px;" data-i18n="country">Country</div>
+              <select id="myCountry" class="input-field" style="width:100%;">
+                <option value="Global">Global (Any)</option>
+                <option value="Bangladesh" selected>Bangladesh</option>
+                <option value="India">India</option>
+                <option value="Pakistan">Pakistan</option>
+                <option value="USA">USA</option>
+                <option value="UK">UK</option>
+                <option value="Canada">Canada</option>
+                <option value="Germany">Germany</option>
+              </select>
+            </div>
+            <div>
+              <div class="section-label" style="margin-bottom:6px;" data-i18n="language">Language</div>
+              <select id="myLang" class="input-field" style="width:100%;">
+                <option value="Any">Any Language</option>
+                <option value="Banglish" selected>Banglish</option>
+                <option value="বাংলা">বাংলা (Bengali)</option>
+                <option value="English">English</option>
+                <option value="Hindi">Hindi</option>
+                <option value="Urdu">Urdu</option>
+                <option value="Arabic">Arabic</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="notice-box">
+            <div class="notice-title" data-i18n="noticeTitle">⚠️ Restriction &amp; Safety Notice</div>
+            <ul>
+              <li data-i18n="rule1">অবৈধ, সহিংস বা হয়রানিমূলক কনটেন্ট শেয়ার করা যাবে না।</li>
+              <li data-i18n="rule2">পাসওয়ার্ড, NID, কার্ড বা ব্যক্তিগত ঠিকানা দেবেন না।</li>
+              <li data-i18n="rule3">শেয়ার করা ছবি, ভয়েস ও ফাইলের দায়ভার ব্যবহারকারীর নিজের।</li>
+            </ul>
+            <label class="agree-row">
+              <input type="checkbox" id="agreeNotice" />
+              <span data-i18n="agreeText">আমি উপরের সব নিয়ম মেনে নিয়েছি এবং চ্যাট শুরু করতে চাই।</span>
+            </label>
+          </div>
+
+          <button class="btn btn-primary" id="startBtn" style="padding:14px;justify-content:center;font-size:0.96rem;border-radius:14px;" data-i18n="startChat">
+            Start Anonymous Chat →
+          </button>
+          <div class="footer-credit"><span data-i18n="developedBy">Developed by</span> <strong>MD. Obaid Hasan Suad</strong></div>
+        </div>
+      </section>
+
+      <section class="chat-view" id="chatView">
+        <div class="chat-head">
+          <div>
+            <div class="room-title" id="roomTitle">Stranger</div>
+            <div class="room-meta" id="roomMeta">You: Anonymous</div>
+          </div>
+          <div class="topbar-group">
+            <select id="disappearSelect" class="select-pill" title="Disappearing Messages">
+              <option value="0">⏱️ Off</option>
+              <option value="10">⏱️ 10s</option>
+              <option value="30">⏱️ 30s</option>
+              <option value="60">⏱️ 60s</option>
+            </select>
+            <button class="btn" id="favBtn" title="Favorite Stranger">☆</button>
+            <button class="btn" id="audioCallBtn" title="Audio Call">📞</button>
+            <button class="btn" id="videoCallBtn" title="Video Call">📹</button>
+            <button class="btn" id="exportBtn" title="Export Chat">⬇️</button>
+            <button class="btn" id="editNickBtn">✏️</button>
+            <button class="btn" id="nextBtn" data-i18n="nextBtn">⏭️ Next</button>
+            <button class="btn btn-danger" id="blockBtn" title="Block">🚫</button>
+          </div>
+        </div>
+
+        <div class="messages" id="messages"></div>
+
+        <div class="typing-bar" id="typingBar" style="visibility:hidden;">
+          <span id="typingText">Stranger is typing</span>
+          <span class="dots"><span></span><span></span><span></span></span>
+        </div>
+
+        <div class="composer">
+          <div class="reply-preview" id="replyPreview">
+            <span id="replyPreviewText"></span>
+            <button class="act-btn" id="cancelReplyBtn">✕</button>
+          </div>
+          <div class="sticker-popover" id="stickerPopover"></div>
+          <div class="tools">
+            <button class="btn" id="stickerToggleBtn">😊 Stickers</button>
+            <button class="btn" id="camBtn" data-i18n="camera">📷 Camera</button>
+            <label class="btn" style="cursor:pointer;"><span data-i18n="photo">🖼️ Photo</span><input type="file" id="photoFile" accept="image/*" hidden /></label>
+            <button class="btn" id="voiceBtn" data-i18n="voiceNote">🎙️ Voice</button>
+            <label class="btn" style="cursor:pointer;"><span data-i18n="file">📎 File</span><input type="file" id="anyFile" hidden /></label>
+          </div>
+          <div class="input-row">
+            <textarea id="msgInput" data-i18n-placeholder="msgPlaceholder" placeholder="যা ইচ্ছা লিখুন..."></textarea>
+            <button class="btn btn-primary" id="sendBtn" style="height:44px;padding:0 20px;border-radius:12px;" data-i18n="send">Send</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Camera Modal -->
+  <div class="modal-bg" id="camModal">
+    <div class="modal-card glass">
+      <h3>Take a Photo</h3>
+      <video id="camVideo" autoplay playsinline></video>
+      <canvas id="camCanvas" hidden></canvas>
+      <div style="display:flex;gap:8px;justify-content:flex-end;">
+        <button class="btn" id="closeCamBtn">Cancel</button>
+        <button class="btn btn-primary" id="snapBtn">Capture &amp; Send</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Call Modal (WebRTC) -->
+  <div class="modal-bg" id="callModal">
+    <div class="modal-card glass">
+      <h3 id="callStatus">Calling...</h3>
+      <video id="remoteVideo" autoplay playsinline></video>
+      <video id="localVideo" autoplay playsinline muted style="max-height:110px;opacity:0.9;"></video>
+      <div style="display:flex;gap:8px;justify-content:flex-end;">
+        <button class="btn btn-danger" id="endCallBtn">End Call</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Nickname Modal -->
+  <div class="modal-bg" id="nickModal">
+    <div class="modal-card glass">
+      <h3 data-i18n="editNicksTitle">Edit Nicknames</h3>
+      <div><label class="section-label" for="modalMyNick">Your Nickname</label><input id="modalMyNick" class="input-field" style="width:100%;margin-top:5px;" /></div>
+      <div><label class="section-label" for="modalPartnerNick">Partner Nickname</label><input id="modalPartnerNick" class="input-field" style="width:100%;margin-top:5px;" /></div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;">
+        <button class="btn" id="closeNickBtn">Cancel</button>
+        <button class="btn btn-primary" id="saveNickModalBtn">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Theme & Pattern Modal -->
+  <div class="modal-bg" id="chatThemeModal">
+    <div class="modal-card glass">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h3>Chat Theme &amp; Wallpaper</h3>
+        <span style="font-size:0.72rem;color:var(--text-muted);">Live sync</span>
+      </div>
+      <div class="theme-grid" id="themeGrid"></div>
+      <div class="section-label" style="margin-top:4px;">Background Pattern</div>
+      <div class="choice-grid" style="grid-template-columns:repeat(4,1fr);" id="patternGrid">
+        <button class="choice-btn" data-pat="solid">Solid</button>
+        <button class="choice-btn active" data-pat="dots">Dots</button>
+        <button class="choice-btn" data-pat="grid">Grid</button>
+        <button class="choice-btn" data-pat="waves">Waves</button>
+      </div>
+      <div style="display:flex;justify-content:flex-end;">
+        <button class="btn btn-primary" id="closeThemeModalBtn">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = "https://dbuzhkgeldxmmjvzjlab.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_P5lkeylVtNAcjCoaqw5iuA_pe5BAe_Y";
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    const $ = (id) => document.getElementById(id);
+    const STORAGE_KEY = "twu_chat_history_v2";
+    const MY_NICK_KEY = "twu_my_nickname_v1";
+    const CHAT_THEME_KEY = "twu_chat_theme_v1";
+    const PATTERN_KEY = "twu_pattern_v1";
+    const UI_LANG_KEY = "twu_ui_lang_v1";
+    const BLOCK_KEY = "twu_blocked_rooms_v1";
+
+    const STICKERS = ["😎","😂","❤️","🔥","✨","🤩","😭","🫡","👋","🎉","💯","🥳","😴","🤔","🚀","☕"];
+    const REACTIONS = ["👍","❤️","😂","😢","😡"];
+    const BAD_WORDS = ["spamlink.xyz"];
+
+    const I18N = {
+      bn: { appName:"Talk with unknown", brandTag:"লগইন ছাড়া • প্রো চ্যাট", liveNetwork:"লাইভ", chatHistory:"হিস্টোরি", clear:"মুছুন", developedBy:"তৈরি করেছেন", lobby:"লবি", chatTheme:"🎨 থিম", nextBtn:"⏭️ পরবর্তী", heroPill:"● রিয়েলটাইম ম্যাচমেকিং", heroDesc:"লগইন ছাড়াই চ্যাট, রিঅ্যাকশন, রিপ্লাই, কল, ভয়েস স্পিড, ব্লার ফটো গার্ড ও থিম।", yourNickLabel:"আপনার নিকনেম", nickPlaceholder:"যেমন: Shadow, Suad...", saveNick:"সেভ", interests:"ইন্টারেস্ট ট্যাগ", yourGender:"আপনার জেন্ডার", lookingFor:"কাকে খুঁজছেন", male:"পুরুষ", female:"নারী", other:"অন্যান্য", any:"যেকোনো", country:"দেশ", language:"ভাষা", noticeTitle:"⚠️ রেস্ট্রিকশন নোটিশ", rule1:"অবৈধ বা হয়রানিমূলক কনটেন্ট নয়।", rule2:"পাসওয়ার্ড বা ব্যক্তিগত তথ্য দেবেন না।", rule3:"মিডিয়ার দায়ভার ব্যবহারকারীর নিজের।", agreeText:"আমি সব নিয়ম মেনে নিয়েছি।", startChat:"চ্যাট শুরু করুন →", camera:"📷 ক্যামেরা", photo:"🖼️ ছবি", voiceNote:"🎙️ ভয়েস", file:"📎 ফাইল", msgPlaceholder:"যা ইচ্ছা লিখুন...", send:"পাঠান", editNicksTitle:"নিকনেম এডিট", emptyHistory:"কোনো চ্যাট নেই।", typingSuffix:"লিখছে", stranger:"অচেনা", anonymous:"বেনামী", you:"আপনি" },
+      en: { appName:"Talk with unknown", brandTag:"No Login • Pro Chat", liveNetwork:"Live", chatHistory:"History", clear:"Clear", developedBy:"Developed by", lobby:"Lobby", chatTheme:"🎨 Theme", nextBtn:"⏭️ Next", heroPill:"● Real-Time Matchmaking", heroDesc:"Chat with reactions, replies, calls, voice speed, spoiler blur & themes.", yourNickLabel:"Your Nickname", nickPlaceholder:"e.g. Shadow, Suad...", saveNick:"Save", interests:"Interest Tags", yourGender:"Your Gender", lookingFor:"Looking For", male:"Male", female:"Female", other:"Other", any:"Any", country:"Country", language:"Language", noticeTitle:"⚠️ Safety Notice", rule1:"No illegal or abusive content.", rule2:"Never share private credentials.", rule3:"Users own shared media responsibility.", agreeText:"I agree to the safety rules.", startChat:"Start Anonymous Chat →", camera:"📷 Camera", photo:"🖼️ Photo", voiceNote:"🎙️ Voice", file:"📎 File", msgPlaceholder:"Type anything...", send:"Send", editNicksTitle:"Edit Nicknames", emptyHistory:"No chats yet.", typingSuffix:"is typing", stranger:"Stranger", anonymous:"Anonymous", you:"You" }
+    };
+
+    const CHAT_THEMES = [
+      { id: "crimson", name: "Crimson Ruby", grad: "linear-gradient(135deg,#e11d48,#be123c)" },
+      { id: "ocean", name: "Ocean Blue", grad: "linear-gradient(135deg,#0284c7,#2563eb)" },
+      { id: "aurora", name: "Aurora Emerald", grad: "linear-gradient(135deg,#059669,#0d9488)" },
+      { id: "violet", name: "Royal Violet", grad: "linear-gradient(135deg,#7c3aed,#4f46e5)" },
+      { id: "sunset", name: "Sunset Glow", grad: "linear-gradient(135deg,#f97316,#e11d48)" },
+      { id: "cyber", name: "Cyber Pink", grad: "linear-gradient(135deg,#ec4899,#8b5cf6)" },
+      { id: "gold", name: "Amber Gold", grad: "linear-gradient(135deg,#d97706,#b45309)" },
+      { id: "mono", name: "Minimal Mono", grad: "linear-gradient(135deg,#52525b,#27272a)" }
+    ];
+
+    let uiLang = localStorage.getItem(UI_LANG_KEY) || "bn";
+    let currentChatTheme = localStorage.getItem(CHAT_THEME_KEY) || "crimson";
+    let currentPattern = localStorage.getItem(PATTERN_KEY) || "dots";
+    let soundEnabled = true, audioCtx = null;
+    let myGender = "Male", prefGender = "Any", myCountry = "Bangladesh", myLang = "Banglish";
+    let selectedInterest = "General";
+    let myNickname = localStorage.getItem(MY_NICK_KEY) || "";
+    let myUserId = null, activeRoomId = null;
+    let msgChannel = null, waitChannel = null, typingTimer = null;
+    let queueTimerInt = null, queueSeconds = 0;
+    let mediaRecorder = null, audioChunks = [], camStream = null;
+    let replyToMsg = null, disappearSec = 0, lastSentAt = 0;
+    let historyStore = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+    let blockedRooms = JSON.parse(localStorage.getItem(BLOCK_KEY) || "[]");
+    let rtcPeer = null, localCallStream = null;
+
+    const t = (k) => (I18N[uiLang] && I18N[uiLang][k]) || I18N.en[k] || k;
+
+    function applyUiLanguage(lang) {
+      uiLang = lang;
+      localStorage.setItem(UI_LANG_KEY, lang);
+      document.documentElement.lang = lang === "banglish" ? "bn" : lang;
+      document.documentElement.dir = lang === "ar" || lang === "ur" ? "rtl" : "ltr";
+      $("uiLangSelect").value = lang;
+      document.querySelectorAll("[data-i18n]").forEach((el) => { el.textContent = t(el.getAttribute("data-i18n")); });
+      document.querySelectorAll("[data-i18n-placeholder]").forEach((el) => { el.placeholder = t(el.getAttribute("data-i18n-placeholder")); });
+      renderHistory(); updateRoomHeader();
+    }
+
+    function applyChatTheme(themeId, broadcast = true) {
+      currentChatTheme = themeId;
+      document.documentElement.dataset.chatTheme = themeId;
+      localStorage.setItem(CHAT_THEME_KEY, themeId);
+      renderThemeGrid();
+      if (broadcast && msgChannel) msgChannel.send({ type: "broadcast", event: "theme", payload: { senderId: myUserId, theme: themeId } });
+    }
+
+    function applyPattern(pat) {
+      currentPattern = pat;
+      document.documentElement.dataset.pattern = pat;
+      localStorage.setItem(PATTERN_KEY, pat);
+      $("patternGrid").querySelectorAll(".choice-btn").forEach((b) => b.classList.toggle("active", b.dataset.pat === pat));
+    }
+
+    function renderThemeGrid() {
+      const g = $("themeGrid"); g.innerHTML = "";
+      CHAT_THEMES.forEach((th) => {
+        const b = document.createElement("button");
+        b.className = "theme-option" + (th.id === currentChatTheme ? " active" : "");
+        b.innerHTML = `<span class="theme-swatch" style="background:${th.grad}"></span><span>${th.name}</span>`;
+        b.onclick = () => applyChatTheme(th.id, true);
+        g.appendChild(b);
+      });
+    }
+
+    $("patternGrid").querySelectorAll(".choice-btn").forEach((b) => { b.onclick = () => applyPattern(b.dataset.pat); });
+    STICKERS.forEach((s) => {
+      const b = document.createElement("button");
+      b.className = "sticker-btn"; b.textContent = s;
+      b.onclick = () => { sendMessage({ msg_type: "text", content: s }); $("stickerPopover").classList.remove("open"); };
+      $("stickerPopover").appendChild(b);
+    });
+    $("stickerToggleBtn").onclick = () => $("stickerPopover").classList.toggle("open");
+
+    $("interestTags").querySelectorAll(".tag-chip").forEach((b) => {
+      b.onclick = () => {
+        $("interestTags").querySelectorAll(".tag-chip").forEach((x) => x.classList.remove("active"));
+        b.classList.add("active");
+        selectedInterest = b.dataset.tag;
+      };
+    });
+
+    function setupChoice(id, fn) {
+      $(id).querySelectorAll(".choice-btn").forEach((b) => {
+        b.onclick = () => { $(id).querySelectorAll(".choice-btn").forEach((x) => x.classList.remove("active")); b.classList.add("active"); fn(b.dataset.val); };
+      });
+    }
+    setupChoice("myGenderGroup", (v) => myGender = v);
+    setupChoice("prefGenderGroup", (v) => prefGender = v);
+
+    const getMyNick = () => myNickname || t("anonymous");
+    const getPartnerNick = (rid) => historyStore[rid]?.partnerNick || t("stranger");
+
+    function updateRoomHeader() {
+      if (!activeRoomId) return;
+      $("roomTitle").textContent = `${getPartnerNick(activeRoomId)} (${activeRoomId.slice(0, 6)})`;
+      $("roomMeta").textContent = `${t("you")}: ${getMyNick()} • ${selectedInterest} • ${myCountry}`;
+      $("typingText").textContent = `${getPartnerNick(activeRoomId)} ${t("typingSuffix")}`;
+      $("favBtn").textContent = historyStore[activeRoomId]?.fav ? "★" : "☆";
+    }
+
+    function playTone(type = "click") {
+      if (!soundEnabled) return;
+      try {
+        audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+        const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+        o.connect(g); g.connect(audioCtx.destination);
+        const now = audioCtx.currentTime;
+        o.frequency.setValueAtTime(type === "send" ? 560 : type === "recv" ? 440 : 620, now);
+        g.gain.setValueAtTime(0.06, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+        o.start(now); o.stop(now + 0.09);
+      } catch (_) {}
+    }
+
+    function saveHistory(roomId, msg) {
+      historyStore[roomId] = historyStore[roomId] || { roomId, title: t("stranger"), partnerNick: t("stranger"), fav: false, updatedAt: Date.now(), messages: [] };
+      const idx = historyStore[roomId].messages.findIndex((x) => x.id === msg.id);
+      if (idx >= 0) historyStore[roomId].messages[idx] = msg;
+      else historyStore[roomId].messages.push(msg);
+      historyStore[roomId].updatedAt = Date.now();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(historyStore));
+      renderHistory();
+    }
+
+    function renderHistory() {
+      const list = $("historyList");
+      const entries = Object.values(historyStore)
+        .filter((e) => !blockedRooms.includes(e.roomId))
+        .sort((a, b) => (b.fav ? 1 : 0) - (a.fav ? 1 : 0) || b.updatedAt - a.updatedAt);
+      if (!entries.length) { list.innerHTML = `<div class="history-card"><div class="history-preview">${t("emptyHistory")}</div></div>`; return; }
+      list.innerHTML = "";
+      entries.forEach((e) => {
+        const last = e.messages[e.messages.length - 1];
+        const card = document.createElement("div");
+        card.className = "history-card" + (e.roomId === activeRoomId ? " active" : "");
+        card.innerHTML = `<div class="history-top"><span>${e.fav ? "★ " : ""}${e.partnerNick || e.title}</span><span class="history-id">${e.roomId.slice(0, 6)}</span></div><div class="history-preview">${last ? (last.deleted ? "Deleted" : (last.content || last.msg_type)) : ""}</div>`;
+        card.onclick = () => openRoom(e.roomId, true);
+        list.appendChild(card);
+      });
+    }
+
+    function formatLinks(text) {
+      const safe = text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      const urlRegex = /(https?:\/\/[^\s]+)/g;
+      let html = safe;
+      const urls = safe.match(urlRegex);
+      if (urls) {
+        urls.forEach((u) => { html += `<a class="link-card" href="${u}" target="_blank" rel="noopener">🔗 ${u}</a>`; });
+      }
+      return html;
+    }
+
+    function renderMessageNode(m) {
+      let existing = document.querySelector(`[data-mid="${m.id}"]`);
+      const isMe = m.sender_id === myUserId;
+      const div = existing || document.createElement("div");
+      div.dataset.mid = m.id;
+      div.className = "msg " + (isMe ? "me" : "them");
+
+      let inner = "";
+      if (m.deleted) {
+        inner = `<div class="bubble msg-deleted">Message deleted</div>`;
+      } else if (m.msg_type === "image" && m.media_url) {
+        inner = `<div class="spoiler-wrap ${isMe ? "" : "blurred"}" onclick="this.classList.toggle('blurred')"><img class="media-img" src="${m.media_url}" alt="Photo" /><div class="spoiler-badge">Tap to reveal</div></div>`;
+      } else if (m.msg_type === "audio" && m.media_url) {
+        inner = `<div class="audio-wrap"><audio controls src="${m.media_url}" style="max-width:210px;"></audio><button class="speed-btn" onclick="const a=this.previousElementSibling;a.playbackRate=a.playbackRate===1?1.5:a.playbackRate===1.5?2:1;this.textContent=a.playbackRate+'x'">1x</button></div>`;
+      } else if (m.msg_type === "file" && m.media_url) {
+        inner = `<a class="file-chip" href="${m.media_url}" download="${m.file_name || "file"}">📎 ${m.file_name || "File"}</a>`;
+      } else {
+        const quote = m.reply_text ? `<div class="quote-box">↩ ${m.reply_text}</div>` : "";
+        inner = `<div class="bubble">${quote}${formatLinks(m.content || "")}${m.edited ? ' <small style="opacity:.7">(edited)</small>' : ""}</div>`;
+      }
+
+      const reactHtml = (m.reactions || []).map((r) => `<span class="react-pill">${r}</span>`).join("");
+      const time = m.created_at ? new Date(m.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "Now";
+      const status = isMe ? (m.seen ? " • ✓✓" : " • ✓") : "";
+
+      div.innerHTML = `
+        <div class="msg-row">
+          ${inner}
+          ${!m.deleted ? `<div class="msg-actions">
+            ${REACTIONS.map((e) => `<button class="act-btn" data-act="react" data-val="${e}">${e}</button>`).join("")}
+            <button class="act-btn" data-act="reply" title="Reply">↩</button>
+            ${isMe && m.msg_type === "text" ? `<button class="act-btn" data-act="edit" title="Edit">✏️</button>` : ""}
+            ${isMe ? `<button class="act-btn" data-act="del" title="Delete">🗑</button>` : ""}
+          </div>` : ""}
+        </div>
+        ${reactHtml ? `<div class="reactions-bar">${reactHtml}</div>` : ""}
+        <div class="msg-meta">${isMe ? getMyNick() : getPartnerNick(activeRoomId)} • ${time}${status}</div>
+      `;
+
+      div.querySelectorAll("[data-act]").forEach((btn) => {
+        btn.onclick = () => {
+          const act = btn.dataset.act;
+          if (act === "react") {
+            m.reactions = [...new Set([...(m.reactions || []), btn.dataset.val])];
+            saveHistory(activeRoomId, m); renderMessageNode(m);
+            msgChannel?.send({ type: "broadcast", event: "react", payload: { id: m.id, emoji: btn.dataset.val } });
+          } else if (act === "reply") {
+            replyToMsg = m;
+            $("replyPreviewText").textContent = `↩ ${m.content || m.msg_type}`;
+            $("replyPreview").classList.add("show");
+            $("msgInput").focus();
+          } else if (act === "edit") {
+            const next = prompt("Edit message:", m.content || "");
+            if (next !== null && next.trim()) {
+              m.content = next.trim(); m.edited = true;
+              saveHistory(activeRoomId, m); renderMessageNode(m);
+              msgChannel?.send({ type: "broadcast", event: "edit", payload: { id: m.id, content: m.content } });
+            }
+          } else if (act === "del") {
+            m.deleted = true; m.content = "";
+            saveHistory(activeRoomId, m); renderMessageNode(m);
+            msgChannel?.send({ type: "broadcast", event: "del", payload: { id: m.id } });
+          }
+        };
+      });
+
+      if (!existing) { $("messages").appendChild(div); $("messages").scrollTop = $("messages").scrollHeight; }
+
+      if (disappearSec > 0 && !m.deleted) {
+        setTimeout(() => { m.deleted = true; saveHistory(activeRoomId, m); renderMessageNode(m); }, disappearSec * 1000);
+      }
+    }
+
+    $("cancelReplyBtn").onclick = () => { replyToMsg = null; $("replyPreview").classList.remove("show"); };
+    $("disappearSelect").onchange = (e) => { disappearSec = Number(e.target.value) || 0; };
+
+    async function ensureSilentSession() {
+      const { data: { session } } = await sb.auth.getSession();
+      if (session?.user) { myUserId = session.user.id; $("connState").textContent = "Live"; return myUserId; }
+      const anon = await sb.auth.signInAnonymously();
+      if (!anon.error && anon.data?.user) { myUserId = anon.data.user.id; $("connState").textContent = "Live"; return myUserId; }
+      const email = `u_${Date.now()}_${Math.random().toString(36).slice(2, 7)}@twu.local`;
+      const password = String(Math.random()) + Date.now();
+      const s = await sb.auth.signUp({ email, password });
+      if (s.data?.user) { myUserId = s.data.user.id; $("connState").textContent = "Live"; return myUserId; }
+      myUserId = "guest_" + Date.now(); $("connState").textContent = "Local"; return myUserId;
+    }
+
+    async function openRoom(roomId, historyOnly = false) {
+      stopQueueTimer();
+      activeRoomId = roomId; renderHistory(); updateRoomHeader();
+      if (msgChannel) sb.removeChannel(msgChannel);
+      $("lobbyView").style.display = "none"; $("chatView").classList.add("active");
+      $("topStatus").textContent = historyOnly ? "History" : "Connected";
+      $("messages").innerHTML = "";
+      (historyStore[roomId]?.messages || []).forEach(renderMessageNode);
+
+      msgChannel = sb.channel("twu-pro:" + roomId)
+        .on("postgres_changes", { event: "INSERT", schema: "public", table: "messages", filter: `room_id=eq.${roomId}` }, (p) => {
+          const m = { ...p.new };
+          if (m.media_path) m.media_url = sb.storage.from("chat-media").getPublicUrl(m.media_path).data.publicUrl;
+          saveHistory(roomId, m); renderMessageNode(m);
+          if (m.sender_id !== myUserId) { playTone("recv"); msgChannel.send({ type: "broadcast", event: "seen", payload: { id: m.id } }); }
+        })
+        .on("broadcast", { event: "typing" }, (p) => {
+          if (p.payload?.senderId !== myUserId) {
+            $("typingBar").style.visibility = "visible"; clearTimeout(typingTimer);
+            typingTimer = setTimeout(() => $("typingBar").style.visibility = "hidden", 1400);
+          }
+        })
+        .on("broadcast", { event: "react" }, (p) => {
+          const m = historyStore[roomId]?.messages.find((x) => x.id === p.payload.id);
+          if (m) { m.reactions = [...new Set([...(m.reactions || []), p.payload.emoji])]; saveHistory(roomId, m); renderMessageNode(m); }
+        })
+        .on("broadcast", { event: "edit" }, (p) => {
+          const m = historyStore[roomId]?.messages.find((x) => x.id === p.payload.id);
+          if (m) { m.content = p.payload.content; m.edited = true; saveHistory(roomId, m); renderMessageNode(m); }
+        })
+        .on("broadcast", { event: "del" }, (p) => {
+          const m = historyStore[roomId]?.messages.find((x) => x.id === p.payload.id);
+          if (m) { m.deleted = true; saveHistory(roomId, m); renderMessageNode(m); }
+        })
+        .on("broadcast", { event: "seen" }, (p) => {
+          const m = historyStore[roomId]?.messages.find((x) => x.id === p.payload.id);
+          if (m) { m.seen = true; saveHistory(roomId, m); renderMessageNode(m); }
+        })
+        .on("broadcast", { event: "theme" }, (p) => { if (p.payload?.senderId !== myUserId) applyChatTheme(p.payload.theme, false); })
+        .on("broadcast", { event: "webrtc" }, handleWebRTCSignal)
+        .subscribe();
+    }
+
+    function stopQueueTimer() { clearInterval(queueTimerInt); $("queueBanner").classList.remove("show"); }
+    function startQueueTimer() {
+      queueSeconds = 0; $("queueBanner").classList.add("show");
+      queueTimerInt = setInterval(() => {
+        queueSeconds++;
+        $("queueText").textContent = `Matching... ${String(Math.floor(queueSeconds / 60)).padStart(2, "0")}:${String(queueSeconds % 60).padStart(2, "0")}`;
+      }, 1000);
+    }
+    $("cancelQueueBtn").onclick = () => { stopQueueTimer(); if (waitChannel) sb.removeChannel(waitChannel); $("topStatus").textContent = t("lobby"); };
+
+    async function startMatching() {
+      if (!$("agreeNotice").checked) { alert("আগে Restriction Notice-এ টিক দিন।"); return; }
+      myNickname = $("lobbyMyNick").value.trim().slice(0, 32);
+      localStorage.setItem(MY_NICK_KEY, myNickname);
+      myCountry = $("myCountry").value; myLang = $("myLang").value;
+      await ensureSilentSession();
+      startQueueTimer();
+
+      const { data: roomId, error } = await sb.rpc("find_match", { p_gender: myGender, p_pref_gender: prefGender, p_country: myCountry, p_lang: myLang });
+      if (error) { stopQueueTimer(); alert(error.message); return; }
+      if (roomId && !blockedRooms.includes(roomId)) await openRoom(roomId);
+      else {
+        if (waitChannel) sb.removeChannel(waitChannel);
+        waitChannel = sb.channel("twu-wait:" + myUserId)
+          .on("postgres_changes", { event: "INSERT", schema: "public", table: "rooms" }, (p) => {
+            if (p.new.user1_id === myUserId || p.new.user2_id === myUserId) openRoom(p.new.id);
+          }).subscribe();
+      }
+    }
+
+    async function sendMessage(payload) {
+      if (!activeRoomId) return;
+      if (Date.now() - lastSentAt < 250) return;
+      lastSentAt = Date.now();
+      let text = payload.content || "";
+      BAD_WORDS.forEach((w) => { if (text.toLowerCase().includes(w)) text = text.replace(new RegExp(w, "gi"), "***"); });
+
+      const localMsg = {
+        id: "m_" + Date.now() + Math.random().toString(36).slice(2, 5),
+        room_id: activeRoomId, sender_id: myUserId, msg_type: payload.msg_type || "text",
+        content: text, media_url: payload.media_url || null, file_name: payload.file_name || null,
+        reply_text: replyToMsg ? (replyToMsg.content || replyToMsg.msg_type) : null,
+        created_at: new Date().toISOString(), reactions: []
+      };
+      replyToMsg = null; $("replyPreview").classList.remove("show");
+      saveHistory(activeRoomId, localMsg); renderMessageNode(localMsg); playTone("send");
+
+      await sb.from("messages").insert({ room_id: activeRoomId, sender_id: myUserId, msg_type: localMsg.msg_type, content: localMsg.content, media_path: payload.media_path || null });
+    }
+
+    async function uploadMedia(file, msgType) {
+      if (!file || !activeRoomId) return;
+      const path = `${activeRoomId}/${Date.now()}_${file.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
+      const { error } = await sb.storage.from("chat-media").upload(path, file);
+      const url = error ? URL.createObjectURL(file) : sb.storage.from("chat-media").getPublicUrl(path).data.publicUrl;
+      await sendMessage({ msg_type: msgType, content: file.name, media_path: error ? null : path, media_url: url, file_name: file.name });
+    }
+
+    // WebRTC Calling
+    async function startCall(video = false) {
+      if (!activeRoomId) return;
+      $("callModal").classList.add("open");
+      $("callStatus").textContent = video ? "Video Calling..." : "Audio Calling...";
+      localCallStream = await navigator.mediaDevices.getUserMedia({ audio: true, video });
+      $("localVideo").srcObject = localCallStream;
+      rtcPeer = new RTCPeerConnection({ iceServers: [{ urls: "stun:stun.l.google.com:19302" }] });
+      localCallStream.getTracks().forEach((tr) => rtcPeer.addTrack(tr, localCallStream));
+      rtcPeer.ontrack = (e) => { $("remoteVideo").srcObject = e.streams[0]; $("callStatus").textContent = "Connected Live"; };
+      rtcPeer.onicecandidate = (e) => { if (e.candidate) msgChannel?.send({ type: "broadcast", event: "webrtc", payload: { senderId: myUserId, candidate: e.candidate } }); };
+      const offer = await rtcPeer.createOffer(); await rtcPeer.setLocalDescription(offer);
+      msgChannel?.send({ type: "broadcast", event: "webrtc", payload: { senderId: myUserId, offer, video } });
+    }
+
+    async function handleWebRTCSignal({ payload }) {
+      if (!payload || payload.senderId === myUserId) return;
+      if (payload.offer) {
+        $("callModal").classList.add("open"); $("callStatus").textContent = "Incoming Call...";
+        localCallStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: !!payload.video });
+        $("localVideo").srcObject = localCallStream;
+        rtcPeer = new RTCPeerConnection({ iceServers: [{ urls: "stun:stun.l.google.com:19302" }] });
+        localCallStream.getTracks().forEach((tr) => rtcPeer.addTrack(tr, localCallStream));
+        rtcPeer.ontrack = (e) => { $("remoteVideo").srcObject = e.streams[0]; $("callStatus").textContent = "Connected Live"; };
+        rtcPeer.onicecandidate = (e) => { if (e.candidate) msgChannel?.send({ type: "broadcast", event: "webrtc", payload: { senderId: myUserId, candidate: e.candidate } }); };
+        await rtcPeer.setRemoteDescription(new RTCSessionDescription(payload.offer));
+        const ans = await rtcPeer.createAnswer(); await rtcPeer.setLocalDescription(ans);
+        msgChannel?.send({ type: "broadcast", event: "webrtc", payload: { senderId: myUserId, answer: ans } });
+      } else if (payload.answer && rtcPeer) {
+        await rtcPeer.setRemoteDescription(new RTCSessionDescription(payload.answer));
+      } else if (payload.candidate && rtcPeer) {
+        await rtcPeer.addIceCandidate(new RTCIceCandidate(payload.candidate));
+      }
+    }
+
+    $("audioCallBtn").onclick = () => startCall(false);
+    $("videoCallBtn").onclick = () => startCall(true);
+    $("endCallBtn").onclick = () => {
+      rtcPeer?.close(); rtcPeer = null;
+      localCallStream?.getTracks().forEach((tr) => tr.stop());
+      $("callModal").classList.remove("open");
+    };
+
+    $("favBtn").onclick = () => {
+      if (!activeRoomId || !historyStore[activeRoomId]) return;
+      historyStore[activeRoomId].fav = !historyStore[activeRoomId].fav;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(historyStore));
+      updateRoomHeader(); renderHistory();
+    };
+
+    $("exportBtn").onclick = () => {
+      if (!activeRoomId || !historyStore[activeRoomId]) return;
+      const lines = historyStore[activeRoomId].messages.map((m) => `[${m.created_at}] ${m.sender_id === myUserId ? getMyNick() : getPartnerNick(activeRoomId)}: ${m.deleted ? "[deleted]" : m.content}`);
+      const blob = new Blob([lines.join("\n")], { type: "text/plain" });
+      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `chat_${activeRoomId.slice(0, 6)}.txt`; a.click();
+    };
+
+    $("blockBtn").onclick = () => {
+      if (!activeRoomId) return;
+      blockedRooms.push(activeRoomId); localStorage.setItem(BLOCK_KEY, JSON.stringify(blockedRooms));
+      $("lobbyBtn").click(); renderHistory();
+    };
+
+    $("saveLobbyNickBtn").onclick = () => { myNickname = $("lobbyMyNick").value.trim().slice(0, 32); localStorage.setItem(MY_NICK_KEY, myNickname); $("saveLobbyNickBtn").textContent = "Saved ✓"; setTimeout(() => $("saveLobbyNickBtn").textContent = t("saveNick"), 1100); };
+    $("editNickBtn").onclick = () => { $("modalMyNick").value = myNickname; $("modalPartnerNick").value = activeRoomId ? getPartnerNick(activeRoomId) : ""; $("nickModal").classList.add("open"); };
+    $("closeNickBtn").onclick = () => $("nickModal").classList.remove("open");
+    $("saveNickModalBtn").onclick = () => {
+      myNickname = $("modalMyNick").value.trim().slice(0, 32); localStorage.setItem(MY_NICK_KEY, myNickname);
+      if (activeRoomId && historyStore[activeRoomId]) { historyStore[activeRoomId].partnerNick = $("modalPartnerNick").value.trim() || t("stranger"); localStorage.setItem(STORAGE_KEY, JSON.stringify(historyStore)); }
+      updateRoomHeader(); renderHistory(); $("nickModal").classList.remove("open");
+    };
+
+    $("openThemeModalBtn").onclick = () => $("chatThemeModal").classList.add("open");
+    $("closeThemeModalBtn").onclick = () => $("chatThemeModal").classList.remove("open");
+    $("sendBtn").onclick = () => { const v = $("msgInput").value; if (!v.trim()) return; $("msgInput").value = ""; sendMessage({ msg_type: "text", content: v }); };
+    $("msgInput").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); $("sendBtn").click(); } });
+    $("msgInput").addEventListener("input", () => { if (msgChannel) msgChannel.send({ type: "broadcast", event: "typing", payload: { senderId: myUserId } }); });
+    $("photoFile").onchange = (e) => { if (e.target.files[0]) uploadMedia(e.target.files[0], "image"); e.target.value = ""; };
+    $("anyFile").onchange = (e) => { if (e.target.files[0]) uploadMedia(e.target.files[0], "file"); e.target.value = ""; };
+    $("voiceBtn").onclick = async () => {
+      if (!mediaRecorder || mediaRecorder.state === "inactive") {
+        const s = await navigator.mediaDevices.getUserMedia({ audio: true }); audioChunks = [];
+        mediaRecorder = new MediaRecorder(s); mediaRecorder.ondataavailable = (e) => audioChunks.push(e.data);
+        mediaRecorder.onstop = () => { s.getTracks().forEach((tr) => tr.stop()); uploadMedia(new File([new Blob(audioChunks, { type: "audio/webm" })], `voice_${Date.now()}.webm`), "audio"); };
+        mediaRecorder.start(); $("voiceBtn").textContent = "⏹️ Stop";
+      } else { mediaRecorder.stop(); $("voiceBtn").textContent = t("voiceNote"); }
+    };
+    $("camBtn").onclick = async () => { camStream = await navigator.mediaDevices.getUserMedia({ video: true }); $("camVideo").srcObject = camStream; $("camModal").classList.add("open"); };
+    $("closeCamBtn").onclick = () => { camStream?.getTracks().forEach((tr) => tr.stop()); $("camModal").classList.remove("open"); };
+    $("snapBtn").onclick = () => {
+      const v = $("camVideo"), c = $("camCanvas"); c.width = v.videoWidth || 640; c.height = v.videoHeight || 480;
+      c.getContext("2d").drawImage(v, 0, 0);
+      c.toBlob((b) => { if (b) uploadMedia(new File([b], `cam_${Date.now()}.jpg`, { type: "image/jpeg" }), "image"); $("closeCamBtn").click(); }, "image/jpeg", 0.9);
+    };
+
+    $("startBtn").onclick = startMatching;
+    $("nextBtn").onclick = startMatching;
+    $("lobbyBtn").onclick = () => { $("chatView").classList.remove("active"); $("lobbyView").style.display = "flex"; $("topStatus").textContent = t("lobby"); };
+    $("clearHistoryBtn").onclick = () => { historyStore = {}; localStorage.removeItem(STORAGE_KEY); renderHistory(); };
+    $("soundBtn").onclick = () => { soundEnabled = !soundEnabled; $("soundBtn").textContent = soundEnabled ? "🔊 Sound" : "🔇 Muted"; };
+    $("themeBtn").onclick = () => { const n = document.documentElement.dataset.theme === "dark" ? "light" : "dark"; document.documentElement.dataset.theme = n; $("themeBtn").textContent = n === "dark" ? "☀️ Light" : "🌙 Dark"; };
+    $("uiLangSelect").onchange = (e) => applyUiLanguage(e.target.value);
+    $("menuBtn").onclick = () => $("sidebar").classList.toggle("open");
+
+    applyChatTheme(currentChatTheme, false);
+    applyPattern(currentPattern);
+    applyUiLanguage(uiLang);
+    ensureSilentSession().catch(() => {});
+  </script>
+</body>
+</html>
