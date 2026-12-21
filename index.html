@@ -63,7 +63,6 @@
                   radial-gradient(550px circle at 90% 85%, var(--ambient-2), transparent 55%);
     }
 
-    /* Wallpaper patterns for chat area */
     html[data-pattern="dots"] .messages { background-image: radial-gradient(var(--border-strong) 1px, transparent 1px); background-size: 20px 20px; }
     html[data-pattern="grid"] .messages { background-image: linear-gradient(var(--border) 1px, transparent 1px), linear-gradient(90deg, var(--border) 1px, transparent 1px); background-size: 32px 32px; }
     html[data-pattern="waves"] .messages { background-image: repeating-radial-gradient(circle at 0 0, transparent 0, var(--border) 1px, transparent 2px, transparent 24px); }
@@ -145,7 +144,6 @@
     .queue-banner { display: none; align-items: center; justify-content: space-between; padding: 12px 16px; border-radius: var(--radius-md); background: var(--accent-bg); border: 1px solid var(--accent-border); font-size: 0.85rem; font-weight: 700; color: var(--accent); }
     .queue-banner.show { display: flex; }
 
-    /* Chat View */
     .chat-view { display: none; flex: 1; flex-direction: column; min-height: 0; }
     .chat-view.active { display: flex; }
     .chat-head { padding: 12px 18px; border-bottom: 1px solid var(--border); background: var(--bg-subtle); display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
@@ -541,7 +539,7 @@
     let myNickname = localStorage.getItem(MY_NICK_KEY) || "";
     let myUserId = null, activeRoomId = null;
     let msgChannel = null, waitChannel = null, typingTimer = null;
-    let queueTimerInt = null, queueSeconds = 0;
+    let queueTimerInt = null, matchPollInt = null, queueSeconds = 0;
     let mediaRecorder = null, audioChunks = [], camStream = null;
     let replyToMsg = null, disappearSec = 0, lastSentAt = 0;
     let historyStore = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
@@ -634,6 +632,19 @@
         g.gain.setValueAtTime(0.06, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
         o.start(now); o.stop(now + 0.09);
       } catch (_) {}
+    }
+
+    function hasDuplicateMessage(roomId, msg) {
+      const list = historyStore[roomId]?.messages || [];
+      const msgTime = msg.created_at ? new Date(msg.created_at).getTime() : Date.now();
+      return list.some((x) => {
+        if (x.id === msg.id) return true;
+        if (x.sender_id === msg.sender_id && x.msg_type === msg.msg_type && (x.content || "") === (msg.content || "")) {
+          const tDiff = Math.abs((x.created_at ? new Date(x.created_at).getTime() : Date.now()) - msgTime);
+          return tDiff < 4000;
+        }
+        return false;
+      });
     }
 
     function saveHistory(roomId, msg) {
@@ -762,21 +773,45 @@
       myUserId = "guest_" + Date.now(); $("connState").textContent = "Local"; return myUserId;
     }
 
+    function stopMatchingWatchers() {
+      clearInterval(queueTimerInt);
+      queueTimerInt = null;
+      clearInterval(matchPollInt);
+      matchPollInt = null;
+      $("queueBanner").classList.remove("show");
+      if (waitChannel) {
+        sb.removeChannel(waitChannel);
+        waitChannel = null;
+      }
+    }
+
+    function handleIncomingMessage(roomId, m) {
+      if (!m || m.sender_id === myUserId) return;
+      if (hasDuplicateMessage(roomId, m)) return;
+      if (m.media_path && !m.media_url) {
+        m.media_url = sb.storage.from("chat-media").getPublicUrl(m.media_path).data.publicUrl;
+      }
+      saveHistory(roomId, m);
+      renderMessageNode(m);
+      playTone("recv");
+      msgChannel?.send({ type: "broadcast", event: "seen", payload: { id: m.id } });
+    }
+
     async function openRoom(roomId, historyOnly = false) {
-      stopQueueTimer();
+      stopMatchingWatchers();
       activeRoomId = roomId; renderHistory(); updateRoomHeader();
-      if (msgChannel) sb.removeChannel(msgChannel);
+      if (msgChannel) { sb.removeChannel(msgChannel); msgChannel = null; }
       $("lobbyView").style.display = "none"; $("chatView").classList.add("active");
       $("topStatus").textContent = historyOnly ? "History" : "Connected";
       $("messages").innerHTML = "";
       (historyStore[roomId]?.messages || []).forEach(renderMessageNode);
 
-      msgChannel = sb.channel("twu-pro:" + roomId)
+      msgChannel = sb.channel("twu-pro:" + roomId, { config: { broadcast: { self: false } } })
         .on("postgres_changes", { event: "INSERT", schema: "public", table: "messages", filter: `room_id=eq.${roomId}` }, (p) => {
-          const m = { ...p.new };
-          if (m.media_path) m.media_url = sb.storage.from("chat-media").getPublicUrl(m.media_path).data.publicUrl;
-          saveHistory(roomId, m); renderMessageNode(m);
-          if (m.sender_id !== myUserId) { playTone("recv"); msgChannel.send({ type: "broadcast", event: "seen", payload: { id: m.id } }); }
+          handleIncomingMessage(roomId, { ...p.new });
+        })
+        .on("broadcast", { event: "new_msg" }, (p) => {
+          handleIncomingMessage(roomId, { ...p.payload });
         })
         .on("broadcast", { event: "typing" }, (p) => {
           if (p.payload?.senderId !== myUserId) {
@@ -802,10 +837,9 @@
         })
         .on("broadcast", { event: "theme" }, (p) => { if (p.payload?.senderId !== myUserId) applyChatTheme(p.payload.theme, false); })
         .on("broadcast", { event: "webrtc" }, handleWebRTCSignal)
-        .subscribe();
+        .subscribe((status) => console.log("Room channel status:", status));
     }
 
-    function stopQueueTimer() { clearInterval(queueTimerInt); $("queueBanner").classList.remove("show"); }
     function startQueueTimer() {
       queueSeconds = 0; $("queueBanner").classList.add("show");
       queueTimerInt = setInterval(() => {
@@ -813,10 +847,11 @@
         $("queueText").textContent = `Matching... ${String(Math.floor(queueSeconds / 60)).padStart(2, "0")}:${String(queueSeconds % 60).padStart(2, "0")}`;
       }, 1000);
     }
-    $("cancelQueueBtn").onclick = () => { stopQueueTimer(); if (waitChannel) sb.removeChannel(waitChannel); $("topStatus").textContent = t("lobby"); };
+    $("cancelQueueBtn").onclick = () => { stopMatchingWatchers(); $("topStatus").textContent = t("lobby"); };
 
     async function startMatching() {
       if (!$("agreeNotice").checked) { alert("আগে Restriction Notice-এ টিক দিন।"); return; }
+      stopMatchingWatchers();
       myNickname = $("lobbyMyNick").value.trim().slice(0, 32);
       localStorage.setItem(MY_NICK_KEY, myNickname);
       myCountry = $("myCountry").value; myLang = $("myLang").value;
@@ -824,15 +859,37 @@
       startQueueTimer();
 
       const { data: roomId, error } = await sb.rpc("find_match", { p_gender: myGender, p_pref_gender: prefGender, p_country: myCountry, p_lang: myLang });
-      if (error) { stopQueueTimer(); alert(error.message); return; }
-      if (roomId && !blockedRooms.includes(roomId)) await openRoom(roomId);
-      else {
-        if (waitChannel) sb.removeChannel(waitChannel);
-        waitChannel = sb.channel("twu-wait:" + myUserId)
-          .on("postgres_changes", { event: "INSERT", schema: "public", table: "rooms" }, (p) => {
-            if (p.new.user1_id === myUserId || p.new.user2_id === myUserId) openRoom(p.new.id);
-          }).subscribe();
+      if (error) { stopMatchingWatchers(); alert(error.message); return; }
+      if (roomId && !blockedRooms.includes(roomId)) {
+        stopMatchingWatchers();
+        await openRoom(roomId);
+        return;
       }
+
+      waitChannel = sb.channel("twu-wait:" + myUserId)
+        .on("postgres_changes", { event: "INSERT", schema: "public", table: "rooms" }, (p) => {
+          const r = p.new;
+          if (r && (r.user1_id === myUserId || r.user2_id === myUserId) && !blockedRooms.includes(r.id)) {
+            stopMatchingWatchers();
+            openRoom(r.id);
+          }
+        }).subscribe((status) => console.log("Wait channel status:", status));
+
+      // Fallback polling in case Realtime INSERT fires before subscription completes
+      matchPollInt = setInterval(async () => {
+        const { data: rooms } = await sb
+          .from("rooms")
+          .select("id, user1_id, user2_id, created_at")
+          .or(`user1_id.eq.${myUserId},user2_id.eq.${myUserId}`)
+          .order("created_at", { ascending: false })
+          .limit(1);
+
+        const found = rooms?.[0];
+        if (found && !blockedRooms.includes(found.id) && activeRoomId !== found.id) {
+          stopMatchingWatchers();
+          openRoom(found.id);
+        }
+      }, 2000);
     }
 
     async function sendMessage(payload) {
@@ -845,14 +902,18 @@
       const localMsg = {
         id: "m_" + Date.now() + Math.random().toString(36).slice(2, 5),
         room_id: activeRoomId, sender_id: myUserId, msg_type: payload.msg_type || "text",
-        content: text, media_url: payload.media_url || null, file_name: payload.file_name || null,
+        content: text, media_path: payload.media_path || null, media_url: payload.media_url || null, file_name: payload.file_name || null,
         reply_text: replyToMsg ? (replyToMsg.content || replyToMsg.msg_type) : null,
         created_at: new Date().toISOString(), reactions: []
       };
       replyToMsg = null; $("replyPreview").classList.remove("show");
       saveHistory(activeRoomId, localMsg); renderMessageNode(localMsg); playTone("send");
 
-      await sb.from("messages").insert({ room_id: activeRoomId, sender_id: myUserId, msg_type: localMsg.msg_type, content: localMsg.content, media_path: payload.media_path || null });
+      // Instant realtime broadcast to partner
+      await msgChannel?.send({ type: "broadcast", event: "new_msg", payload: localMsg });
+
+      const { error } = await sb.from("messages").insert({ room_id: activeRoomId, sender_id: myUserId, msg_type: localMsg.msg_type, content: localMsg.content, media_path: payload.media_path || null });
+      if (error) console.error("Message insert error:", error);
     }
 
     async function uploadMedia(file, msgType) {
