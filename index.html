@@ -260,6 +260,52 @@
     .modal-card { width: 100%; max-width: 440px; padding: 20px; display: flex; flex-direction: column; gap: 14px; animation: msgPop 0.2s ease; }
     video { width: 100%; border-radius: 12px; background: #000; max-height: 260px; object-fit: cover; }
 
+    .welcome-splash {
+      position: fixed; inset: 0; z-index: 120;
+      display: flex; align-items: center; justify-content: center;
+      background:
+        radial-gradient(640px circle at 50% 42%, var(--ambient-1), transparent 62%),
+        var(--bg);
+      transition: opacity 0.45s ease, visibility 0.45s ease;
+    }
+    .welcome-splash.hide { opacity: 0; visibility: hidden; pointer-events: none; }
+    .welcome-card {
+      text-align: center; padding: 36px 32px; border-radius: var(--radius-lg);
+      background: var(--surface); border: 1px solid var(--border-strong);
+      box-shadow: var(--shadow); max-width: 380px; width: 90%;
+      animation: slideUp 0.45s ease;
+    }
+    .smiley-orb {
+      width: 92px; height: 92px; margin: 0 auto 16px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center; font-size: 3.3rem;
+      background: var(--accent-bg); border: 1px solid var(--accent-border);
+      box-shadow: 0 14px 36px var(--accent-glow);
+      animation: smileyBounce 1.15s ease-in-out infinite;
+    }
+    @keyframes smileyBounce {
+      0%, 100% { transform: translateY(0) scale(1) rotate(0deg); }
+      50% { transform: translateY(-7px) scale(1.07) rotate(-4deg); }
+    }
+    .welcome-title { font-size: 1.55rem; font-weight: 800; letter-spacing: -0.03em; }
+    .welcome-sub { font-size: 0.88rem; color: var(--text-secondary); margin-top: 6px; }
+    .welcome-progress {
+      margin: 18px auto 0; height: 4px; width: 100%; max-width: 220px;
+      border-radius: 999px; background: var(--border); overflow: hidden;
+    }
+    .welcome-progress > span {
+      display: block; height: 100%; width: 100%;
+      background: var(--bubble-out); transform-origin: left center;
+      animation: splashBar 3s linear forwards;
+    }
+    @keyframes splashBar {
+      from { transform: scaleX(0); }
+      to { transform: scaleX(1); }
+    }
+    .auth-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: var(--bg-subtle); padding: 4px; border-radius: var(--radius-sm); border: 1px solid var(--border); }
+    .auth-tab { border: none; background: transparent; color: var(--text-secondary); padding: 8px; border-radius: 9px; font-weight: 700; font-size: 0.82rem; cursor: pointer; }
+    .auth-tab.active { background: var(--accent-bg); color: var(--accent); border: 1px solid var(--accent-border); }
+    .auth-badge { font-size: 0.74rem; color: var(--accent); font-weight: 700; }
+
     .menu-btn { display: none; }
     @media (max-width: 920px) {
       .app { grid-template-columns: 1fr; padding: 8px; }
@@ -272,6 +318,14 @@
   </style>
 </head>
 <body>
+  <div class="welcome-splash" id="welcomeSplash" aria-live="polite">
+    <div class="welcome-card">
+      <div class="smiley-orb" role="img" aria-label="Smiling face">😊</div>
+      <div class="welcome-title">Welcome to Unseen</div>
+      <div class="welcome-sub">Anonymous real-time space • Loading in 3s...</div>
+      <div class="welcome-progress"><span></span></div>
+    </div>
+  </div>
   <div class="ambient-glow"></div>
   <div class="toast-wrap" id="toastWrap"></div>
 
@@ -319,6 +373,7 @@
           <span class="status-pill"><span class="dot" style="margin-right:0;"></span><span id="topStatus">Lobby</span></span>
         </div>
         <div class="topbar-group">
+          <button class="btn" id="openAuthBtn">🔑 Sign In</button>
           <button class="btn" id="openThemeModalBtn" data-i18n="chatTheme">🎨 Theme</button>
           <button class="btn" id="soundBtn">🔊 Sound</button>
           <button class="btn" id="themeBtn">☀️ Light</button>
@@ -537,6 +592,39 @@
       </div>
       <div style="display:flex;justify-content:flex-end;">
         <button class="btn btn-primary" id="closeThemeModalBtn">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Optional Login Modal -->
+  <div class="modal-bg" id="authModal">
+    <div class="modal-card glass">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div>
+          <h3>Account (Optional)</h3>
+          <div class="room-meta">Sign in to sync your profile, or skip and stay anonymous.</div>
+        </div>
+        <button class="act-btn" id="closeAuthBtn" aria-label="Close">✕</button>
+      </div>
+      <div class="auth-tabs">
+        <button type="button" class="auth-tab active" id="tabSignIn">Sign In</button>
+        <button type="button" class="auth-tab" id="tabSignUp">Create Account</button>
+      </div>
+      <form id="authForm" style="display:flex;flex-direction:column;gap:10px;">
+        <input id="authEmail" class="input-field" type="email" required placeholder="Email address" />
+        <input id="authPassword" class="input-field" type="password" required minlength="6" placeholder="Password (min 6 chars)" />
+        <div id="authFeedback" style="font-size:0.78rem;color:var(--accent);min-height:18px;"></div>
+        <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;">
+          <button type="button" class="btn" id="skipAuthBtn">Continue as Guest</button>
+          <button type="submit" class="btn btn-primary" id="submitAuthBtn">Sign In</button>
+        </div>
+      </form>
+      <div id="signedInBox" style="display:none;flex-direction:column;gap:10px;">
+        <div class="auth-badge" id="signedInEmail"></div>
+        <div style="display:flex;gap:8px;justify-content:flex-end;">
+          <button type="button" class="btn btn-danger" id="signOutBtn">Sign Out</button>
+          <button type="button" class="btn btn-primary" id="doneAuthBtn">Done</button>
+        </div>
       </div>
     </div>
   </div>
@@ -1082,6 +1170,107 @@
 
     window.addEventListener("online", () => { $("connState").textContent = "Live"; showToast("Back online"); });
     window.addEventListener("offline", () => { $("connState").textContent = "Offline"; showToast("Connection lost"); });
+
+    // Always show 3-second smiley welcome animation on every page load
+    (function initWelcomeSplash() {
+      const splash = $("welcomeSplash");
+      if (!splash) return;
+      setTimeout(() => {
+        splash.classList.add("hide");
+        setTimeout(() => splash.remove(), 500);
+      }, 3000);
+    })();
+
+    let authMode = "signin";
+    function syncAuthUi(user) {
+      const btn = $("openAuthBtn");
+      const form = $("authForm");
+      const box = $("signedInBox");
+      if (user && !user.is_anonymous && user.email) {
+        btn.textContent = `👤 ${user.email.split("@")[0]}`;
+        form.style.display = "none";
+        box.style.display = "flex";
+        $("signedInEmail").textContent = `Signed in as ${user.email}`;
+        if (!$("lobbyMyNick").value.trim()) {
+          const nick = user.email.split("@")[0].slice(0, 32);
+          $("lobbyMyNick").value = nick;
+          myNickname = nick;
+          localStorage.setItem(MY_NICK_KEY, nick);
+          updateRoomHeader();
+        }
+      } else {
+        btn.textContent = "🔑 Sign In";
+        form.style.display = "flex";
+        box.style.display = "none";
+        $("signedInEmail").textContent = "";
+      }
+    }
+
+    function openAuthModal() {
+      $("authFeedback").textContent = "";
+      $("authModal").classList.add("open");
+    }
+    function closeAuthModal() {
+      $("authModal").classList.remove("open");
+    }
+
+    $("openAuthBtn").onclick = openAuthModal;
+    $("closeAuthBtn").onclick = closeAuthModal;
+    $("skipAuthBtn").onclick = () => { closeAuthModal(); showToast("Continuing anonymously"); };
+    $("doneAuthBtn").onclick = closeAuthModal;
+
+    $("tabSignIn").onclick = () => {
+      authMode = "signin";
+      $("tabSignIn").classList.add("active");
+      $("tabSignUp").classList.remove("active");
+      $("submitAuthBtn").textContent = "Sign In";
+      $("authFeedback").textContent = "";
+    };
+    $("tabSignUp").onclick = () => {
+      authMode = "signup";
+      $("tabSignUp").classList.add("active");
+      $("tabSignIn").classList.remove("active");
+      $("submitAuthBtn").textContent = "Create Account";
+      $("authFeedback").textContent = "";
+    };
+
+    $("authForm").onsubmit = async (e) => {
+      e.preventDefault();
+      const email = $("authEmail").value.trim();
+      const password = $("authPassword").value;
+      $("submitAuthBtn").disabled = true;
+      $("authFeedback").textContent = authMode === "signin" ? "Signing in..." : "Creating account...";
+      try {
+        const res = authMode === "signin"
+          ? await sb.auth.signInWithPassword({ email, password })
+          : await sb.auth.signUp({ email, password });
+        if (res.error) {
+          $("authFeedback").textContent = res.error.message;
+        } else if (authMode === "signup" && !res.data?.session) {
+          $("authFeedback").textContent = "Account created! Check your email to verify (or continue as guest).";
+        } else {
+          if (res.data?.user) myUserId = res.data.user.id;
+          syncAuthUi(res.data?.user);
+          closeAuthModal();
+          showToast(authMode === "signin" ? "Signed in!" : "Account ready!");
+        }
+      } finally {
+        $("submitAuthBtn").disabled = false;
+      }
+    };
+
+    $("signOutBtn").onclick = async () => {
+      await sb.auth.signOut();
+      syncAuthUi(null);
+      await ensureSilentSession().catch(() => {});
+      closeAuthModal();
+      showToast("Signed out — back to guest mode");
+    };
+
+    sb.auth.onAuthStateChange((_event, session) => {
+      if (session?.user) myUserId = session.user.id;
+      syncAuthUi(session?.user || null);
+    });
 
     applyChatTheme(currentChatTheme, false);
     applyPattern(currentPattern);
