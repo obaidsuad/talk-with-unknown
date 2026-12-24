@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="bn" data-theme="dark" data-chat-theme="unseen" data-pattern="dots">
+<html lang="en" data-theme="dark" data-chat-theme="unseen" data-pattern="dots">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -319,11 +319,6 @@
           <span class="status-pill"><span class="dot" style="margin-right:0;"></span><span id="topStatus">Lobby</span></span>
         </div>
         <div class="topbar-group">
-          <select id="uiLangSelect" class="select-pill" aria-label="Website Language">
-            <option value="bn">🌐 বাংলা</option>
-            <option value="en">🌐 English</option>
-            <option value="banglish">🌐 Banglish</option>
-          </select>
           <button class="btn" id="openThemeModalBtn" data-i18n="chatTheme">🎨 Theme</button>
           <button class="btn" id="soundBtn">🔊 Sound</button>
           <button class="btn" id="themeBtn">☀️ Light</button>
@@ -337,7 +332,7 @@
             <div>
               <div class="hero-pill" data-i18n="heroPill">● Encrypted-Feel Anonymous Matchmaking</div>
               <h1 data-i18n="appName">Unseen</h1>
-              <p data-i18n="heroDesc">কোনো অ্যাকাউন্ট ছাড়াই ইনস্ট্যান্ট ম্যাচমেকিং, Broadcast + Postgres Sync, Blur Photo Guard, WebRTC কল, ভয়েস স্পিড ও ডিসঅ্যাপিয়ারিং মেসেজ।</p>
+              <p data-i18n="heroDesc">Instant matchmaking with Broadcast + Postgres sync, blur photo guard, WebRTC calls, voice speed &amp; disappearing messages.</p>
               <div class="tech-badges">
                 <span class="tech-chip">WebRTC</span>
                 <span class="tech-chip">Realtime Broadcast</span>
@@ -356,7 +351,7 @@
           <div class="card-panel">
             <label class="section-label" for="lobbyMyNick" data-i18n="yourNickLabel">Your Nickname (Optional)</label>
             <div class="field-row">
-              <input id="lobbyMyNick" class="input-field" type="text" maxlength="32" data-i18n-placeholder="nickPlaceholder" placeholder="যেমন: Ghost, Suad..." />
+              <input id="lobbyMyNick" class="input-field" type="text" maxlength="32" data-i18n-placeholder="nickPlaceholder" placeholder="e.g. Ghost, Suad..." />
               <button class="btn btn-primary" id="saveLobbyNickBtn" data-i18n="saveNick">Save</button>
             </div>
           </div>
@@ -410,13 +405,7 @@
             <div>
               <div class="section-label" style="margin-bottom:6px;" data-i18n="language">Language</div>
               <select id="myLang" class="input-field" style="width:100%;">
-                <option value="Any">Any Language</option>
-                <option value="Banglish" selected>Banglish</option>
-                <option value="বাংলা">বাংলা (Bengali)</option>
-                <option value="English">English</option>
-                <option value="Hindi">Hindi</option>
-                <option value="Urdu">Urdu</option>
-                <option value="Arabic">Arabic</option>
+                <option value="English" selected>English</option>
               </select>
             </div>
           </div>
@@ -424,13 +413,13 @@
           <div class="notice-box">
             <div class="notice-title" data-i18n="noticeTitle">⚠️ Restriction &amp; Safety Notice</div>
             <ul>
-              <li data-i18n="rule1">অবৈধ, সহিংস বা হয়রানিমূলক কনটেন্ট শেয়ার করা যাবে না।</li>
-              <li data-i18n="rule2">পাসওয়ার্ড, NID, কার্ড বা ব্যক্তিগত ঠিকানা দেবেন না।</li>
-              <li data-i18n="rule3">শেয়ার করা ছবি, ভয়েস ও ফাইলের দায়ভার ব্যবহারকারীর নিজের।</li>
+              <li data-i18n="rule1">No illegal, violent, or abusive content allowed.</li>
+              <li data-i18n="rule2">Never share passwords, IDs, cards, or private addresses.</li>
+              <li data-i18n="rule3">Users are responsible for all shared photos, audio, and files.</li>
             </ul>
             <label class="agree-row">
               <input type="checkbox" id="agreeNotice" />
-              <span data-i18n="agreeText">আমি উপরের সব নিয়ম মেনে নিয়েছি এবং চ্যাট শুরু করতে চাই।</span>
+              <span data-i18n="agreeText">I agree to the safety rules and want to start chatting.</span>
             </label>
           </div>
 
@@ -485,7 +474,7 @@
             <label class="btn" style="cursor:pointer;"><span data-i18n="file">📎 File</span><input type="file" id="anyFile" hidden /></label>
           </div>
           <div class="input-row">
-            <textarea id="msgInput" data-i18n-placeholder="msgPlaceholder" placeholder="যা ইচ্ছা লিখুন..."></textarea>
+            <textarea id="msgInput" data-i18n-placeholder="msgPlaceholder" placeholder="Type anything..."></textarea>
             <button class="btn btn-primary" id="sendBtn" style="height:44px;padding:0 20px;border-radius:12px;" data-i18n="send">Send</button>
           </div>
         </div>
@@ -572,9 +561,49 @@
     const BAD_WORDS = ["spamlink.xyz"];
 
     const I18N = {
-      bn: { appName:"Unseen", brandTag:"লগইন ছাড়া • ইনস্ট্যান্ট সিংক", liveNetwork:"লাইভ মেশ", chatHistory:"হিস্টোরি", clear:"মুছুন", developedBy:"তৈরি করেছেন", lobby:"লবি", chatTheme:"🎨 থিম", nextBtn:"⏭️ পরবর্তী", heroPill:"● এনক্রিপ্টেড-ফিল অ্যানোনিমাস ম্যাচিং", heroDesc:"কোনো অ্যাকাউন্ট ছাড়াই ইনস্ট্যান্ট ম্যাচমেকিং, Broadcast + Postgres Sync, Blur Photo Guard, WebRTC কল, ভয়েস স্পিড ও ডিসঅ্যাপিয়ারিং মেসেজ।", yourNickLabel:"আপনার নিকনেম", nickPlaceholder:"যেমন: Ghost, Suad...", saveNick:"সেভ", interests:"ইন্টারেস্ট ট্যাগ", yourGender:"আপনার জেন্ডার", lookingFor:"কাকে খুঁজছেন", male:"পুরুষ", female:"নারী", other:"অন্যান্য", any:"যেকোনো", country:"দেশ", language:"ভাষা", noticeTitle:"⚠️ রেস্ট্রিকশন নোটিশ", rule1:"অবৈধ, সহিংস বা হয়রানিমূলক কনটেন্ট নয়।", rule2:"পাসওয়ার্ড বা ব্যক্তিগত তথ্য দেবেন না।", rule3:"মিডিয়ার দায়ভার ব্যবহারকারীর নিজের।", agreeText:"আমি সব নিয়ম মেনে নিয়েছি।", startChat:"Unseen চ্যাট শুরু করুন →", camera:"📷 ক্যামেরা", photo:"🖼️ ছবি", voiceNote:"🎙️ ভয়েস", file:"📎 ফাইল", msgPlaceholder:"যা ইচ্ছা লিখুন...", send:"পাঠান", editNicksTitle:"নিকনেম এডিট", emptyHistory:"কোনো চ্যাট নেই।", typingSuffix:"লিখছে", stranger:"অচেনা", anonymous:"বেনামী", you:"আপনি" },
-      en: { appName:"Unseen", brandTag:"Zero Trace • Instant Sync", liveNetwork:"Realtime Mesh", chatHistory:"History", clear:"Clear", developedBy:"Developed by", lobby:"Lobby", chatTheme:"🎨 Theme", nextBtn:"⏭️ Next", heroPill:"● Encrypted-Feel Anonymous Matchmaking", heroDesc:"Instant matchmaking with Broadcast + Postgres sync, blur photo guard, WebRTC calls, voice speed & disappearing messages.", yourNickLabel:"Your Nickname", nickPlaceholder:"e.g. Ghost, Suad...", saveNick:"Save", interests:"Interest Tags", yourGender:"Your Gender", lookingFor:"Looking For", male:"Male", female:"Female", other:"Other", any:"Any", country:"Country", language:"Language", noticeTitle:"⚠️ Safety Notice", rule1:"No illegal or abusive content.", rule2:"Never share private credentials.", rule3:"Users own shared media responsibility.", agreeText:"I agree to the safety rules.", startChat:"Enter Unseen Chat →", camera:"📷 Camera", photo:"🖼️ Photo", voiceNote:"🎙️ Voice", file:"📎 File", msgPlaceholder:"Type anything...", send:"Send", editNicksTitle:"Edit Nicknames", emptyHistory:"No chats yet.", typingSuffix:"is typing", stranger:"Stranger", anonymous:"Anonymous", you:"You" },
-      banglish: { appName:"Unseen", brandTag:"No Login • Instant Sync", liveNetwork:"Live Mesh", chatHistory:"History", clear:"Clear", developedBy:"Developed by", lobby:"Lobby", chatTheme:"🎨 Theme", nextBtn:"⏭️ Next", heroPill:"● Anonymous Realtime Matching", heroDesc:"Login charai instant chat, broadcast sync, blur photo guard, WebRTC call, voice speed ar disappearing message.", yourNickLabel:"Tomar Nickname", nickPlaceholder:"Jemon: Ghost, Suad...", saveNick:"Save", interests:"Interest Tags", yourGender:"Tomar Gender", lookingFor:"Kake Khujcho", male:"Male", female:"Female", other:"Other", any:"Any", country:"Country", language:"Language", noticeTitle:"⚠️ Safety Notice", rule1:"Illegal ba abusive content diba na.", rule2:"Password ba personal info share koro na.", rule3:"Media-r dayitto user-er nije-r.", agreeText:"Ami sob rule mene niyechi.", startChat:"Unseen Chat Shuru Koro →", camera:"📷 Camera", photo:"🖼️ Photo", voiceNote:"🎙️ Voice", file:"📎 File", msgPlaceholder:"Ja iccha likho...", send:"Send", editNicksTitle:"Edit Nicknames", emptyHistory:"Kono chat nei.", typingSuffix:"likhche", stranger:"Stranger", anonymous:"Anonymous", you:"Tumi" }
+      en: {
+        appName: "Unseen",
+        brandTag: "Zero Trace • Instant Sync",
+        liveNetwork: "Realtime Mesh",
+        chatHistory: "History",
+        clear: "Clear",
+        developedBy: "Developed by",
+        lobby: "Lobby",
+        chatTheme: "🎨 Theme",
+        nextBtn: "⏭️ Next",
+        heroPill: "● Encrypted-Feel Anonymous Matchmaking",
+        heroDesc: "Instant matchmaking with Broadcast + Postgres sync, blur photo guard, WebRTC calls, voice speed & disappearing messages.",
+        yourNickLabel: "Your Nickname",
+        nickPlaceholder: "e.g. Ghost, Suad...",
+        saveNick: "Save",
+        interests: "Interest Tags",
+        yourGender: "Your Gender",
+        lookingFor: "Looking For",
+        male: "Male",
+        female: "Female",
+        other: "Other",
+        any: "Any",
+        country: "Country",
+        language: "Language",
+        noticeTitle: "⚠️ Safety Notice",
+        rule1: "No illegal, violent, or abusive content allowed.",
+        rule2: "Never share passwords, IDs, cards, or private addresses.",
+        rule3: "Users are responsible for all shared photos, audio, and files.",
+        agreeText: "I agree to the safety rules and want to start chatting.",
+        startChat: "Enter Unseen Chat →",
+        camera: "📷 Camera",
+        photo: "🖼️ Photo",
+        voiceNote: "🎙️ Voice",
+        file: "📎 File",
+        msgPlaceholder: "Type anything...",
+        send: "Send",
+        editNicksTitle: "Edit Nicknames",
+        emptyHistory: "No chats yet.",
+        typingSuffix: "is typing",
+        stranger: "Stranger",
+        anonymous: "Anonymous",
+        you: "You"
+      }
     };
 
     const CHAT_THEMES = [
@@ -586,11 +615,11 @@
       { id: "mono", name: "Minimal Mono", grad: "linear-gradient(135deg,#52525b,#27272a)" }
     ];
 
-    let uiLang = localStorage.getItem(UI_LANG_KEY) || "bn";
+    const uiLang = "en";
     let currentChatTheme = localStorage.getItem(CHAT_THEME_KEY) || "unseen";
     let currentPattern = localStorage.getItem(PATTERN_KEY) || "dots";
     let soundEnabled = true, audioCtx = null;
-    let myGender = "Male", prefGender = "Any", myCountry = "Bangladesh", myLang = "Banglish";
+    let myGender = "Male", prefGender = "Any", myCountry = "Bangladesh", myLang = "English";
     let selectedInterest = "General";
     let myNickname = localStorage.getItem(MY_NICK_KEY) || "";
     let myUserId = null, activeRoomId = null;
@@ -602,7 +631,7 @@
     let blockedRooms = JSON.parse(localStorage.getItem(BLOCK_KEY) || "[]");
     let rtcPeer = null, localCallStream = null;
 
-    const t = (k) => (I18N[uiLang] && I18N[uiLang][k]) || I18N.en[k] || k;
+    const t = (k) => I18N.en[k] || k;
 
     function showToast(text) {
       const wrap = $("toastWrap");
@@ -613,14 +642,13 @@
       setTimeout(() => el.remove(), 2600);
     }
 
-    function applyUiLanguage(lang) {
-      uiLang = lang;
-      localStorage.setItem(UI_LANG_KEY, lang);
-      document.documentElement.lang = lang === "banglish" ? "bn" : lang;
-      $("uiLangSelect").value = lang;
+    function applyUiLanguage() {
+      localStorage.setItem(UI_LANG_KEY, "en");
+      document.documentElement.lang = "en";
       document.querySelectorAll("[data-i18n]").forEach((el) => { el.textContent = t(el.getAttribute("data-i18n")); });
       document.querySelectorAll("[data-i18n-placeholder]").forEach((el) => { el.placeholder = t(el.getAttribute("data-i18n-placeholder")); });
-      renderHistory(); updateRoomHeader();
+      renderHistory();
+      updateRoomHeader();
     }
 
     function applyChatTheme(themeId, broadcast = true) {
@@ -897,7 +925,7 @@
     $("cancelQueueBtn").onclick = () => { stopMatchingWatchers(); $("topStatus").textContent = t("lobby"); };
 
     async function startMatching() {
-      if (!$("agreeNotice").checked) { showToast("আগে Safety Notice-এ টিক দিন।"); return; }
+      if (!$("agreeNotice").checked) { showToast("Please agree to the Safety Notice first."); return; }
       stopMatchingWatchers();
       myNickname = $("lobbyMyNick").value.trim().slice(0, 32);
       localStorage.setItem(MY_NICK_KEY, myNickname);
@@ -1050,7 +1078,6 @@
     $("clearHistoryBtn").onclick = () => { historyStore = {}; localStorage.removeItem(STORAGE_KEY); renderHistory(); showToast("History cleared"); };
     $("soundBtn").onclick = () => { soundEnabled = !soundEnabled; $("soundBtn").textContent = soundEnabled ? "🔊 Sound" : "🔇 Muted"; };
     $("themeBtn").onclick = () => { const n = document.documentElement.dataset.theme === "dark" ? "light" : "dark"; document.documentElement.dataset.theme = n; $("themeBtn").textContent = n === "dark" ? "☀️ Light" : "🌙 Dark"; };
-    $("uiLangSelect").onchange = (e) => applyUiLanguage(e.target.value);
     $("menuBtn").onclick = () => $("sidebar").classList.toggle("open");
 
     window.addEventListener("online", () => { $("connState").textContent = "Live"; showToast("Back online"); });
@@ -1058,7 +1085,7 @@
 
     applyChatTheme(currentChatTheme, false);
     applyPattern(currentPattern);
-    applyUiLanguage(uiLang);
+    applyUiLanguage();
     ensureSilentSession().catch(() => {});
   </script>
 </body>
