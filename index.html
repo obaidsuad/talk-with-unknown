@@ -19,6 +19,7 @@
   --text: #f2fff8;
   --muted: #91aa9d;
   --border: rgba(255,255,255,.09);
+  --danger: #ff5c77;
 }
 
 * { margin:0; padding:0; box-sizing:border-box; }
@@ -27,7 +28,7 @@ body {
   font-family: 'Inter', sans-serif;
   background: radial-gradient(circle at top right,#123b2c 0,transparent 35%),var(--bg);
   color:var(--text);
-  min-height:100vh;
+  min-height:100dvh;
 }
 
 button,input,textarea { font:inherit; }
@@ -120,6 +121,12 @@ button { cursor:pointer; }
   background:transparent;
   border:1px solid var(--border);
   color:var(--text);
+}
+
+.btn-danger {
+  background:rgba(255,92,119,.12);
+  border:1px solid rgba(255,92,119,.35);
+  color:#ff8fa2;
 }
 
 .hero {
@@ -259,8 +266,10 @@ button { cursor:pointer; }
   padding:18px 22px;
   border-bottom:1px solid var(--border);
   display:flex;justify-content:space-between;align-items:center;
+  gap:10px; flex-wrap:wrap;
 }
 .chat-header small { color:var(--green); }
+.chat-header-actions { display:flex; gap:8px; flex-wrap:wrap; }
 .chat-messages { flex:1;padding:22px;display:flex;flex-direction:column;gap:15px;max-height:420px;overflow-y:auto; }
 .message {
   max-width:75%;
@@ -269,13 +278,28 @@ button { cursor:pointer; }
   background:var(--panel2);
   font-size:14px;
   line-height:1.6;
+  word-break:break-word;
 }
 .message.me { align-self:flex-end;background:#126c4a; }
 .message small { display:block;color:#b8d9ca;font-size:10px;margin-top:5px; }
+
+.blur-wrap {
+  position:relative; border-radius:12px; overflow:hidden;
+  border:1px solid var(--border); cursor:pointer; max-width:240px;
+}
+.blur-wrap img { display:block; width:100%; transition:filter .25s ease; }
+.blur-wrap.blurred img { filter:blur(18px) brightness(.75); }
+.blur-tag {
+  position:absolute; inset:0; display:grid; place-items:center;
+  font-size:12px; font-weight:700; color:#fff; text-shadow:0 2px 8px #000;
+}
+.blur-wrap:not(.blurred) .blur-tag { display:none; }
+
 .chat-input {
   padding:17px;
   border-top:1px solid var(--border);
   display:flex;gap:10px;
+  align-items:center;
 }
 .chat-input input {
   flex:1;min-width:0;
@@ -417,7 +441,7 @@ footer strong { color:var(--green); }
       <h3>Someone is waiting...</h3>
       <p>Discover a new connection today.</p>
       <div class="match-options">
-        <button class="btn btn-outline" onclick="jumpToChat('Joined guest chat')">Join Chat</button>
+        <button class="btn btn-outline" onclick="jumpToChat('Guest chat ready')">Join Chat</button>
         <button class="btn btn-primary" onclick="findStranger()">Find Stranger</button>
       </div>
     </div>
@@ -433,15 +457,15 @@ footer strong { color:var(--green); }
   <div class="feature-grid">
     <div class="feature"><div class="feature-icon">💬</div><h3>Unlimited Daily Text</h3><p>Enjoy text conversations without a daily message quota, with reasonable anti-spam protection.</p></div>
     <div class="feature"><div class="feature-icon">🎲</div><h3>Random Matching</h3><p>Meet new people based on your preferences and interests.</p></div>
-    <div class="feature"><div class="feature-icon">📷</div><h3>Photo Sharing</h3><p>Share photos, preview media and use privacy-focused sharing options.</p></div>
-    <div class="feature"><div class="feature-icon">🎙️</div><h3>Voice Chat</h3><p>Talk naturally through voice messages and live voice conversations.</p></div>
-    <div class="feature"><div class="feature-icon">📹</div><h3>Video Chat</h3><p>Connect face-to-face through real-time video conversations.</p></div>
+    <div class="feature"><div class="feature-icon">📷</div><h3>Photo Sharing</h3><p>Share photos with EXIF stripping and blur-by-default privacy guard.</p></div>
+    <div class="feature"><div class="feature-icon">🎙️</div><h3>Voice Chat</h3><p>Coming soon — voice messages and live voice conversations.</p></div>
+    <div class="feature"><div class="feature-icon">📹</div><h3>Video Chat</h3><p>Coming soon — face-to-face real-time video conversations.</p></div>
     <div class="feature"><div class="feature-icon">🕘</div><h3>Chat History</h3><p>Return to previous conversations and access saved messages.</p></div>
-    <div class="feature"><div class="feature-icon">👥</div><h3>Friends & Connections</h3><p>Send friend requests and keep in touch with people you like.</p></div>
+    <div class="feature"><div class="feature-icon">👥</div><h3>Friends & Connections</h3><p>Coming soon — send friend requests and keep in touch.</p></div>
     <div class="feature"><div class="feature-icon">🌍</div><h3>Global Community</h3><p>Discover people from different countries and cultures.</p></div>
-    <div class="feature"><div class="feature-icon">🌐</div><h3>Instant Translation</h3><p>Communicate across languages with translation support.</p></div>
-    <div class="feature"><div class="feature-icon">🏠</div><h3>Public Chat Rooms</h3><p>Join communities and group conversations based on interests.</p></div>
-    <div class="feature"><div class="feature-icon">🔔</div><h3>Smart Notifications</h3><p>Get alerts for messages, friend requests and important updates.</p></div>
+    <div class="feature"><div class="feature-icon">🌐</div><h3>Instant Translation</h3><p>Coming soon — communicate across languages.</p></div>
+    <div class="feature"><div class="feature-icon">🏠</div><h3>Public Chat Rooms</h3><p>Coming soon — join communities and group conversations.</p></div>
+    <div class="feature"><div class="feature-icon">🔔</div><h3>Smart Notifications</h3><p>Real-time alerts when a stranger matches or replies.</p></div>
     <div class="feature"><div class="feature-icon">🛡️</div><h3>Privacy & Safety</h3><p>Block, report and control who can contact you.</p></div>
   </div>
 </section>
@@ -450,19 +474,21 @@ footer strong { color:var(--green); }
   <aside class="sidebar">
     <h3>Unseen Menu</h3>
     <div class="menu-item active" onclick="setMenu(this, 'Stranger Conversation')">💬 Chat</div>
-    <div class="menu-item" onclick="setMenu(this, 'Matching Pool')">🎲 Find Stranger</div>
-    <div class="menu-item" onclick="setMenu(this, 'Chat History')">🕘 Chat History</div>
-    <div class="menu-item" onclick="setMenu(this, 'Friends')">👥 Friends</div>
-    <div class="menu-item" onclick="setMenu(this, 'Public Chat Rooms')">🏠 Chat Rooms</div>
-    <div class="menu-item" onclick="setMenu(this, 'My Profile')">👤 My Profile</div>
-    <div class="menu-item" onclick="setMenu(this, 'Settings')">⚙️ Settings</div>
+    <div class="menu-item" onclick="findStranger()">🎲 Find Stranger</div>
+    <div class="menu-item" onclick="setMenu(this, 'Chat History (Coming Soon)')">🕘 Chat History</div>
+    <div class="menu-item" onclick="setMenu(this, 'Friends (Coming Soon)')">👥 Friends</div>
+    <div class="menu-item" onclick="setMenu(this, 'Chat Rooms (Coming Soon)')">🏠 Chat Rooms</div>
+    <div class="menu-item" onclick="openModal()">👤 My Profile</div>
     <div class="menu-item" onclick="setMenu(this, 'Safety Center')">🛡️ Safety Center</div>
   </aside>
 
   <div class="chat-panel">
     <div class="chat-header">
       <div><strong id="chatRoomTitle">Stranger Conversation</strong><br><small id="chatStatus">● Waiting for connection</small></div>
-      <button class="btn btn-outline" onclick="findStranger()">Find Stranger</button>
+      <div class="chat-header-actions">
+        <button class="btn btn-danger" style="padding:8px 14px;font-size:12px;" onclick="reportCurrentRoom()">🚩 Report</button>
+        <button class="btn btn-outline" style="padding:8px 14px;font-size:12px;" onclick="findStranger()">Find Stranger</button>
+      </div>
     </div>
 
     <div class="chat-messages" id="messages">
@@ -471,14 +497,16 @@ footer strong { color:var(--green); }
         <small>System message</small>
       </div>
       <div class="message">
-        Your next conversation could be unforgettable.
+        Click "Find Stranger" to connect in real time.
         <small>System message</small>
       </div>
     </div>
 
     <div class="chat-input">
-      <button class="btn btn-outline" title="Photo" onclick="appendSystemMsg('Photo guard is active (EXIF strip ready).')">📷</button>
-      <button class="btn btn-outline" title="Voice" onclick="appendSystemMsg('Voice chat requires a matched room.')">🎙️</button>
+      <label class="btn btn-outline" title="Send blurred photo (EXIF stripped)" style="padding:11px 14px;">
+        📷
+        <input type="file" id="photoInput" accept="image/*" hidden>
+      </label>
       <input id="messageInput" type="text" placeholder="Write your message..." maxlength="5000">
       <button class="btn btn-primary" onclick="sendMessage()">Send</button>
     </div>
@@ -492,9 +520,9 @@ footer strong { color:var(--green); }
   </div>
 
   <div class="feature-grid">
-    <div class="feature"><div class="feature-icon">🔒</div><h3>Secure Accounts</h3><p>Account authentication and protected sessions.</p></div>
-    <div class="feature"><div class="feature-icon">🚫</div><h3>Block & Report</h3><p>Control unwanted interactions and report abusive users.</p></div>
-    <div class="feature"><div class="feature-icon">🧑‍⚖️</div><h3>Moderation</h3><p>Community guidelines and moderation tools to help maintain a safer platform.</p></div>
+    <div class="feature"><div class="feature-icon">🔒</div><h3>Secure Accounts</h3><p>Account authentication and protected sessions via Supabase.</p></div>
+    <div class="feature"><div class="feature-icon">🚫</div><h3>Block & Report</h3><p>Control unwanted interactions and report abusive users directly to the database.</p></div>
+    <div class="feature"><div class="feature-icon">🧑‍⚖️</div><h3>Moderation</h3><p>Community guidelines and blur-by-default photo protection.</p></div>
   </div>
 </section>
 </main>
@@ -549,16 +577,7 @@ footer strong { color:var(--green); }
 </div>
 
 <script>
-const SUPABASE_URL = "https://dbuzhkgeldxmmjvzjlab.supabase.co";
-const SUPABASE_KEY = "sb_publishable_P5lkeylVtNAcjCoaqw5iuA_pe5BAe_Y";
-
-let sb = null;
-try {
-  if (window.supabase && typeof window.supabase.createClient === "function") {
-    sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-  }
-} catch (_) {}
-
+// 1) Year & 3-second Splash (Runs first, crash-proof)
 document.getElementById("year").textContent = new Date().getFullYear();
 
 setTimeout(() => {
@@ -568,6 +587,30 @@ setTimeout(() => {
   setTimeout(() => splash.remove(), 450);
 }, 3000);
 
+// 2) Safe Supabase Initialization
+const SUPABASE_URL = "https://dbuzhkgeldxmmjvzjlab.supabase.co";
+const SUPABASE_KEY = "sb_publishable_P5lkeylVtNAcjCoaqw5iuA_pe5BAe_Y";
+
+let sb = null;
+try {
+  if (window.supabase && typeof window.supabase.createClient === "function") {
+    sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+      realtime: { params: { eventsPerSecond: 20 } }
+    });
+  }
+} catch (err) {
+  console.warn("Supabase init skipped:", err);
+}
+
+// 3) State
+let isSignup = false;
+let currentUserId = null;
+let currentRoomId = null;
+let roomChannel = null;
+let waitChannel = null;
+let matchPollTimer = null;
+
+// 4) Modal & Auth Functions
 function openModal() {
   document.getElementById("authStatus").textContent = "";
   document.getElementById("authModal").classList.add("show");
@@ -576,8 +619,6 @@ function openModal() {
 function closeModal() {
   document.getElementById("authModal").classList.remove("show");
 }
-
-let isSignup = false;
 
 function toggleAuth() {
   isSignup = !isSignup;
@@ -606,6 +647,30 @@ function syncUserUI(user) {
   }
 }
 
+async function ensureAuthUser() {
+  if (!sb) {
+    currentUserId = currentUserId || "guest_" + Date.now();
+    return currentUserId;
+  }
+  try {
+    const { data: { session } } = await sb.auth.getSession();
+    if (session?.user) {
+      currentUserId = session.user.id;
+      syncUserUI(session.user);
+      return currentUserId;
+    }
+    const anon = await sb.auth.signInAnonymously();
+    if (!anon.error && anon.data?.user) {
+      currentUserId = anon.data.user.id;
+      return currentUserId;
+    }
+  } catch (err) {
+    console.warn("Auth check error:", err);
+  }
+  currentUserId = currentUserId || "guest_" + Date.now();
+  return currentUserId;
+}
+
 async function submitEmailAuth() {
   const email = document.getElementById("authEmail").value.trim();
   const password = document.getElementById("authPassword").value;
@@ -621,32 +686,43 @@ async function submitEmailAuth() {
   }
 
   statusEl.textContent = "Please wait...";
-  const res = isSignup
-    ? await sb.auth.signUp({ email, password })
-    : await sb.auth.signInWithPassword({ email, password });
+  try {
+    const res = isSignup
+      ? await sb.auth.signUp({ email, password })
+      : await sb.auth.signInWithPassword({ email, password });
 
-  if (res.error) {
-    statusEl.textContent = res.error.message;
-    return;
+    if (res.error) {
+      statusEl.textContent = res.error.message;
+      return;
+    }
+    if (isSignup && !res.data?.session) {
+      statusEl.textContent = "Confirmation email sent. Check inbox or Continue as Guest.";
+      return;
+    }
+    currentUserId = res.data.user.id;
+    syncUserUI(res.data.user);
+    closeModal();
+  } catch (err) {
+    statusEl.textContent = err?.message || "Authentication failed.";
   }
-  if (isSignup && !res.data?.session) {
-    statusEl.textContent = "Confirmation email sent. Check inbox or Continue as Guest.";
-    return;
-  }
-  syncUserUI(res.data.user);
-  closeModal();
 }
 
-function continueAsGuest() {
+async function continueAsGuest() {
+  await ensureAuthUser();
   document.getElementById("chatStatus").textContent = "● Guest mode active";
   closeModal();
 }
 
 async function signOutUser() {
-  if (sb) await sb.auth.signOut();
+  if (sb) {
+    try { await sb.auth.signOut(); } catch (_) {}
+  }
   syncUserUI(null);
+  currentUserId = null;
+  await ensureAuthUser();
 }
 
+// 5) Chat UI Helpers
 function appendSystemMsg(text) {
   const container = document.getElementById("messages");
   const message = document.createElement("div");
@@ -659,14 +735,42 @@ function appendSystemMsg(text) {
   container.scrollTop = container.scrollHeight;
 }
 
+function appendChatBubble(text, side, mediaUrl = null) {
+  const container = document.getElementById("messages");
+  const message = document.createElement("div");
+  message.className = "message" + (side === "me" ? " me" : "");
+
+  if (mediaUrl) {
+    const wrap = document.createElement("div");
+    wrap.className = "blur-wrap" + (side === "me" ? "" : " blurred");
+    wrap.onclick = () => wrap.classList.toggle("blurred");
+    const img = document.createElement("img");
+    img.src = mediaUrl;
+    img.alt = "Photo";
+    const tag = document.createElement("div");
+    tag.className = "blur-tag";
+    tag.textContent = "🛡️ Tap to unblur";
+    wrap.appendChild(img);
+    wrap.appendChild(tag);
+    message.appendChild(wrap);
+  } else {
+    message.textContent = text;
+  }
+
+  const time = document.createElement("small");
+  time.textContent = new Date().toLocaleTimeString([], {
+    hour: "2-digit",
+    minute: "2-digit"
+  });
+  message.appendChild(time);
+
+  container.appendChild(message);
+  container.scrollTop = container.scrollHeight;
+}
+
 function jumpToChat(statusText) {
   document.getElementById("chatStatus").textContent = "● " + statusText;
   document.getElementById("chat").scrollIntoView({ behavior: "smooth" });
-}
-
-function findStranger() {
-  jumpToChat("Searching for a stranger...");
-  appendSystemMsg("Looking for an available match...");
 }
 
 function setMenu(el, title) {
@@ -675,29 +779,183 @@ function setMenu(el, title) {
   document.getElementById("chatRoomTitle").textContent = title;
 }
 
-function sendMessage() {
+// 6) Realtime Matchmaking & Messaging
+function stopMatching() {
+  clearInterval(matchPollTimer);
+  matchPollTimer = null;
+  if (sb && waitChannel) {
+    try { sb.removeChannel(waitChannel); } catch (_) {}
+    waitChannel = null;
+  }
+}
+
+async function joinRoomChannel(roomId) {
+  stopMatching();
+  currentRoomId = roomId;
+  document.getElementById("chatRoomTitle").textContent = `Stranger (${String(roomId).slice(0, 6)})`;
+  document.getElementById("chatStatus").textContent = "● Connected";
+  document.getElementById("chat").scrollIntoView({ behavior: "smooth" });
+  appendSystemMsg("Connected to a stranger! Say hi 👋");
+
+  if (!sb) return;
+  if (roomChannel) {
+    try { sb.removeChannel(roomChannel); } catch (_) {}
+  }
+
+  roomChannel = sb.channel("unseen-room:" + roomId, {
+    config: { broadcast: { self: false } }
+  })
+    .on("broadcast", { event: "msg" }, ({ payload }) => {
+      if (!payload || payload.sender_id === currentUserId) return;
+      appendChatBubble(payload.text || "", "them", payload.media_url || null);
+    })
+    .subscribe();
+}
+
+async function findStranger() {
+  const uid = await ensureAuthUser();
+  if (!sb) {
+    jumpToChat("Offline demo mode");
+    appendSystemMsg("Realtime client unavailable.");
+    return;
+  }
+
+  jumpToChat("Searching for a stranger...");
+  appendSystemMsg("Looking for an available match...");
+  stopMatching();
+
+  const { data: roomId, error } = await sb.rpc("find_match", {
+    p_gender: "Any",
+    p_pref_gender: "Any",
+    p_country: "Global",
+    p_lang: "English"
+  });
+
+  if (error) {
+    appendSystemMsg("Match error: " + error.message);
+    return;
+  }
+
+  if (roomId) {
+    const { data: roomRow } = await sb
+      .from("rooms")
+      .select("id, status, user1_id, user2_id")
+      .eq("id", roomId)
+      .single();
+
+    if (roomRow?.status === "active" && roomRow.user2_id) {
+      await joinRoomChannel(roomRow.id);
+      return;
+    }
+  }
+
+  waitChannel = sb.channel("unseen-wait:" + uid)
+    .on(
+      "postgres_changes",
+      { event: "UPDATE", schema: "public", table: "rooms" },
+      (payload) => {
+        const r = payload.new;
+        if (r && r.status === "active" && (r.user1_id === uid || r.user2_id === uid)) {
+          joinRoomChannel(r.id);
+        }
+      }
+    )
+    .subscribe();
+
+  matchPollTimer = setInterval(async () => {
+    const { data } = await sb
+      .from("rooms")
+      .select("id, status, user1_id, user2_id")
+      .or(`user1_id.eq.${uid},user2_id.eq.${uid}`)
+      .eq("status", "active")
+      .order("created_at", { ascending: false })
+      .limit(1);
+
+    if (data?.[0]?.id) {
+      joinRoomChannel(data[0].id);
+    }
+  }, 2500);
+}
+
+async function sendMessage() {
   const input = document.getElementById("messageInput");
   const value = input.value.trim();
   if (!value) return;
 
-  const message = document.createElement("div");
-  message.className = "message me";
-  message.textContent = value;
-
-  const time = document.createElement("small");
-  time.textContent = new Date().toLocaleTimeString([], {
-    hour: "2-digit",
-    minute: "2-digit"
-  });
-
-  message.appendChild(time);
-  document.getElementById("messages").appendChild(message);
+  const uid = await ensureAuthUser();
+  appendChatBubble(value, "me");
   input.value = "";
 
-  const container = document.getElementById("messages");
-  container.scrollTop = container.scrollHeight;
+  if (roomChannel && currentRoomId) {
+    roomChannel.send({
+      type: "broadcast",
+      event: "msg",
+      payload: { id: "m_" + Date.now(), sender_id: uid, text: value }
+    });
+  }
 }
 
+// 7) EXIF Strip & Blur Photo Sending
+function stripExifAndCompress(file) {
+  return new Promise((resolve) => {
+    const img = new Image();
+    const url = URL.createObjectURL(file);
+    img.onload = () => {
+      const maxW = 900;
+      const scale = Math.min(1, maxW / img.width);
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.round(img.width * scale);
+      canvas.height = Math.round(img.height * scale);
+      canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+      URL.revokeObjectURL(url);
+      resolve(canvas.toDataURL("image/jpeg", 0.78));
+    };
+    img.src = url;
+  });
+}
+
+document.getElementById("photoInput").addEventListener("change", async (e) => {
+  const file = e.target.files?.[0];
+  if (!file) return;
+  const uid = await ensureAuthUser();
+  const cleanUrl = await stripExifAndCompress(file);
+  appendChatBubble("", "me", cleanUrl);
+  if (roomChannel && currentRoomId) {
+    roomChannel.send({
+      type: "broadcast",
+      event: "msg",
+      payload: { id: "p_" + Date.now(), sender_id: uid, text: "", media_url: cleanUrl }
+    });
+  }
+  e.target.value = "";
+});
+
+// 8) Report Current Room
+async function reportCurrentRoom() {
+  if (!currentRoomId) {
+    appendSystemMsg("No active room to report.");
+    return;
+  }
+  const uid = await ensureAuthUser();
+  if (sb) {
+    try {
+      await sb.from("reports").insert({
+        reporter_id: uid,
+        room_id: String(currentRoomId),
+        reason: "user_report"
+      });
+    } catch (_) {}
+  }
+  appendSystemMsg("Reported. Finding another stranger...");
+  currentRoomId = null;
+  if (roomChannel && sb) {
+    try { sb.removeChannel(roomChannel); } catch (_) {}
+    roomChannel = null;
+  }
+  document.getElementById("chatStatus").textContent = "● Disconnected";
+}
+
+// 9) Event Listeners
 document.getElementById("messageInput").addEventListener("keydown", function(event) {
   if (event.key === "Enter") sendMessage();
 });
@@ -707,8 +965,11 @@ document.getElementById("authModal").addEventListener("click", function(event) {
 });
 
 if (sb) {
-  sb.auth.getSession().then(({ data }) => syncUserUI(data?.session?.user || null));
-  sb.auth.onAuthStateChange((_e, session) => syncUserUI(session?.user || null));
+  sb.auth.onAuthStateChange((_e, session) => {
+    if (session?.user) currentUserId = session.user.id;
+    syncUserUI(session?.user || null);
+  });
+  ensureAuthUser();
 }
 </script>
 
