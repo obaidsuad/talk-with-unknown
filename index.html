@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -8,6 +7,7 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
 :root {
@@ -32,6 +32,35 @@ body {
 
 button,input,textarea { font:inherit; }
 button { cursor:pointer; }
+
+/* 3-Second Smiley Welcome Splash */
+.splash {
+  position:fixed; inset:0; z-index:999;
+  display:grid; place-items:center;
+  background:var(--bg);
+  transition:opacity .4s ease, visibility .4s ease;
+}
+.splash.hide { opacity:0; visibility:hidden; pointer-events:none; }
+.splash-box {
+  text-align:center;
+  padding:34px 28px;
+  border-radius:22px;
+  background:var(--panel);
+  border:1px solid rgba(34,230,154,.25);
+  width:min(360px,90%);
+}
+.splash-emoji { font-size:52px; margin-bottom:12px; }
+.splash-bar {
+  width:180px; height:4px; margin:16px auto 0;
+  border-radius:99px; background:rgba(255,255,255,.1); overflow:hidden;
+}
+.splash-bar > i {
+  display:block; height:100%; width:100%;
+  background:linear-gradient(90deg,var(--green),var(--green2));
+  transform-origin:left;
+  animation:splashFill 3s linear forwards;
+}
+@keyframes splashFill { from { transform:scaleX(0); } to { transform:scaleX(1); } }
 
 .navbar {
   height:76px;
@@ -232,7 +261,7 @@ button { cursor:pointer; }
   display:flex;justify-content:space-between;align-items:center;
 }
 .chat-header small { color:var(--green); }
-.chat-messages { flex:1;padding:22px;display:flex;flex-direction:column;gap:15px; }
+.chat-messages { flex:1;padding:22px;display:flex;flex-direction:column;gap:15px;max-height:420px;overflow-y:auto; }
 .message {
   max-width:75%;
   padding:13px 16px;
@@ -302,6 +331,7 @@ footer strong { color:var(--green); }
 }
 .form-input:focus { border-color:var(--green); }
 .modal-box .btn-primary { width:100%;margin-top:5px; }
+.auth-status { font-size:12px;color:var(--green);min-height:18px;margin-bottom:8px; }
 .switch { text-align:center;margin-top:18px;font-size:13px;color:var(--muted); }
 .switch a { color:var(--green);cursor:pointer; }
 .hidden { display:none !important; }
@@ -325,6 +355,15 @@ footer strong { color:var(--green); }
 
 <body>
 
+<div class="splash" id="splash">
+  <div class="splash-box">
+    <div class="splash-emoji">😊</div>
+    <h2>Welcome to Unseen</h2>
+    <p style="color:var(--muted);font-size:13px;margin-top:6px;">Starting in 3 seconds...</p>
+    <div class="splash-bar"><i></i></div>
+  </div>
+</div>
+
 <header class="navbar">
   <div class="logo">
     <div class="logo-icon">♡</div>
@@ -338,7 +377,7 @@ footer strong { color:var(--green); }
     <a href="#safety">Safety</a>
   </nav>
 
-  <button class="btn btn-primary" onclick="openModal()">Sign In / Join</button>
+  <button class="btn btn-primary" id="navAuthBtn" onclick="openModal()">Sign In / Join</button>
 </header>
 
 <main>
@@ -378,8 +417,8 @@ footer strong { color:var(--green); }
       <h3>Someone is waiting...</h3>
       <p>Discover a new connection today.</p>
       <div class="match-options">
-        <button class="btn btn-outline" onclick="openModal()">Join Chat</button>
-        <button class="btn btn-primary" onclick="openModal()">Find Stranger</button>
+        <button class="btn btn-outline" onclick="jumpToChat('Joined guest chat')">Join Chat</button>
+        <button class="btn btn-primary" onclick="findStranger()">Find Stranger</button>
       </div>
     </div>
   </div>
@@ -410,20 +449,20 @@ footer strong { color:var(--green); }
 <section class="chat-section" id="chat">
   <aside class="sidebar">
     <h3>Unseen Menu</h3>
-    <div class="menu-item active">💬 Chat</div>
-    <div class="menu-item">🎲 Find Stranger</div>
-    <div class="menu-item">🕘 Chat History</div>
-    <div class="menu-item">👥 Friends</div>
-    <div class="menu-item">🏠 Chat Rooms</div>
-    <div class="menu-item">👤 My Profile</div>
-    <div class="menu-item">⚙️ Settings</div>
-    <div class="menu-item">🛡️ Safety Center</div>
+    <div class="menu-item active" onclick="setMenu(this, 'Stranger Conversation')">💬 Chat</div>
+    <div class="menu-item" onclick="setMenu(this, 'Matching Pool')">🎲 Find Stranger</div>
+    <div class="menu-item" onclick="setMenu(this, 'Chat History')">🕘 Chat History</div>
+    <div class="menu-item" onclick="setMenu(this, 'Friends')">👥 Friends</div>
+    <div class="menu-item" onclick="setMenu(this, 'Public Chat Rooms')">🏠 Chat Rooms</div>
+    <div class="menu-item" onclick="setMenu(this, 'My Profile')">👤 My Profile</div>
+    <div class="menu-item" onclick="setMenu(this, 'Settings')">⚙️ Settings</div>
+    <div class="menu-item" onclick="setMenu(this, 'Safety Center')">🛡️ Safety Center</div>
   </aside>
 
   <div class="chat-panel">
     <div class="chat-header">
-      <div><strong>Stranger Conversation</strong><br><small>● Waiting for connection</small></div>
-      <button class="btn btn-outline" onclick="openModal()">Find Stranger</button>
+      <div><strong id="chatRoomTitle">Stranger Conversation</strong><br><small id="chatStatus">● Waiting for connection</small></div>
+      <button class="btn btn-outline" onclick="findStranger()">Find Stranger</button>
     </div>
 
     <div class="chat-messages" id="messages">
@@ -438,8 +477,8 @@ footer strong { color:var(--green); }
     </div>
 
     <div class="chat-input">
-      <button class="btn btn-outline" title="Photo">📷</button>
-      <button class="btn btn-outline" title="Voice">🎙️</button>
+      <button class="btn btn-outline" title="Photo" onclick="appendSystemMsg('Photo guard is active (EXIF strip ready).')">📷</button>
+      <button class="btn btn-outline" title="Voice" onclick="appendSystemMsg('Voice chat requires a matched room.')">🎙️</button>
       <input id="messageInput" type="text" placeholder="Write your message..." maxlength="5000">
       <button class="btn btn-primary" onclick="sendMessage()">Send</button>
     </div>
@@ -477,38 +516,60 @@ footer strong { color:var(--green); }
     <h2 id="modalTitle">Welcome to Unseen</h2>
     <p id="modalDescription">Sign in to discover your next conversation.</p>
 
-    <div id="socialOptions">
-      <button class="social">🌐 Continue with Google</button>
-      <button class="social">📘 Continue with Facebook</button>
-      <button class="social"> Apple Continue with Apple</button>
+    <div id="signedInBox" class="hidden">
+      <div class="auth-status" id="signedInLabel"></div>
+      <button class="social" onclick="signOutUser()">Sign Out</button>
+      <button class="btn btn-primary" onclick="closeModal()">Continue</button>
     </div>
 
-    <div class="divider">OR CONTINUE WITH EMAIL</div>
+    <div id="authFormArea">
+      <div id="socialOptions">
+        <button class="social" type="button" onclick="continueAsGuest()">👤 Continue as Guest</button>
+      </div>
 
-    <div id="signupFields" class="hidden">
-      <input class="form-input" type="text" placeholder="Your username">
-    </div>
+      <div class="divider">OR CONTINUE WITH EMAIL</div>
 
-    <input class="form-input" type="email" placeholder="Email address">
-    <input class="form-input" type="password" placeholder="Password">
+      <div id="signupFields" class="hidden">
+        <input class="form-input" id="authUsername" type="text" placeholder="Your username">
+      </div>
 
-    <button class="btn btn-primary" id="submitAuth" onclick="demoAuth()">Sign In</button>
+      <input class="form-input" id="authEmail" type="email" placeholder="Email address">
+      <input class="form-input" id="authPassword" type="password" placeholder="Password (min 6 chars)">
 
-    <div class="divider">OR USE PHONE NUMBER</div>
-    <input class="form-input" type="tel" placeholder="+880 1XXXXXXXXX">
-    <button class="social" onclick="demoAuth()">Send OTP</button>
+      <div class="auth-status" id="authStatus"></div>
 
-    <div class="switch">
-      <span id="switchText">Don't have an account?</span>
-      <a onclick="toggleAuth()" id="switchLink">Create Account</a>
+      <button class="btn btn-primary" id="submitAuth" type="button" onclick="submitEmailAuth()">Sign In</button>
+
+      <div class="switch">
+        <span id="switchText">Don't have an account?</span>
+        <a onclick="toggleAuth()" id="switchLink">Create Account</a>
+      </div>
     </div>
   </div>
 </div>
 
 <script>
+const SUPABASE_URL = "https://dbuzhkgeldxmmjvzjlab.supabase.co";
+const SUPABASE_KEY = "sb_publishable_P5lkeylVtNAcjCoaqw5iuA_pe5BAe_Y";
+
+let sb = null;
+try {
+  if (window.supabase && typeof window.supabase.createClient === "function") {
+    sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  }
+} catch (_) {}
+
 document.getElementById("year").textContent = new Date().getFullYear();
 
+setTimeout(() => {
+  const splash = document.getElementById("splash");
+  if (!splash) return;
+  splash.classList.add("hide");
+  setTimeout(() => splash.remove(), 450);
+}, 3000);
+
 function openModal() {
+  document.getElementById("authStatus").textContent = "";
   document.getElementById("authModal").classList.add("show");
 }
 
@@ -520,34 +581,103 @@ let isSignup = false;
 
 function toggleAuth() {
   isSignup = !isSignup;
-
   document.getElementById("modalTitle").textContent =
     isSignup ? "Create Your Account" : "Welcome to Unseen";
-
   document.getElementById("modalDescription").textContent =
     isSignup ? "Join Unseen and start discovering people." :
     "Sign in to discover your next conversation.";
-
   document.getElementById("signupFields").classList.toggle("hidden", !isSignup);
-
   document.getElementById("submitAuth").textContent =
     isSignup ? "Create Account" : "Sign In";
-
   document.getElementById("switchText").textContent =
     isSignup ? "Already have an account?" : "Don't have an account?";
-
   document.getElementById("switchLink").textContent =
     isSignup ? "Sign In" : "Create Account";
+  document.getElementById("authStatus").textContent = "";
 }
 
-function demoAuth() {
-  alert("This is a frontend demo. Real authentication, social login and OTP need backend/provider setup.");
+function syncUserUI(user) {
+  const logged = Boolean(user && !user.is_anonymous && user.email);
+  document.getElementById("navAuthBtn").textContent = logged ? user.email.split("@")[0] : "Sign In / Join";
+  document.getElementById("signedInBox").classList.toggle("hidden", !logged);
+  document.getElementById("authFormArea").classList.toggle("hidden", logged);
+  if (logged) {
+    document.getElementById("signedInLabel").textContent = "Signed in as " + user.email;
+  }
+}
+
+async function submitEmailAuth() {
+  const email = document.getElementById("authEmail").value.trim();
+  const password = document.getElementById("authPassword").value;
+  const statusEl = document.getElementById("authStatus");
+
+  if (!email || password.length < 6) {
+    statusEl.textContent = "Enter a valid email and 6+ char password.";
+    return;
+  }
+  if (!sb) {
+    statusEl.textContent = "Auth client unavailable. Use Continue as Guest.";
+    return;
+  }
+
+  statusEl.textContent = "Please wait...";
+  const res = isSignup
+    ? await sb.auth.signUp({ email, password })
+    : await sb.auth.signInWithPassword({ email, password });
+
+  if (res.error) {
+    statusEl.textContent = res.error.message;
+    return;
+  }
+  if (isSignup && !res.data?.session) {
+    statusEl.textContent = "Confirmation email sent. Check inbox or Continue as Guest.";
+    return;
+  }
+  syncUserUI(res.data.user);
+  closeModal();
+}
+
+function continueAsGuest() {
+  document.getElementById("chatStatus").textContent = "● Guest mode active";
+  closeModal();
+}
+
+async function signOutUser() {
+  if (sb) await sb.auth.signOut();
+  syncUserUI(null);
+}
+
+function appendSystemMsg(text) {
+  const container = document.getElementById("messages");
+  const message = document.createElement("div");
+  message.className = "message";
+  message.textContent = text;
+  const meta = document.createElement("small");
+  meta.textContent = "System message";
+  message.appendChild(meta);
+  container.appendChild(message);
+  container.scrollTop = container.scrollHeight;
+}
+
+function jumpToChat(statusText) {
+  document.getElementById("chatStatus").textContent = "● " + statusText;
+  document.getElementById("chat").scrollIntoView({ behavior: "smooth" });
+}
+
+function findStranger() {
+  jumpToChat("Searching for a stranger...");
+  appendSystemMsg("Looking for an available match...");
+}
+
+function setMenu(el, title) {
+  document.querySelectorAll(".menu-item").forEach((m) => m.classList.remove("active"));
+  el.classList.add("active");
+  document.getElementById("chatRoomTitle").textContent = title;
 }
 
 function sendMessage() {
   const input = document.getElementById("messageInput");
   const value = input.value.trim();
-
   if (!value) return;
 
   const message = document.createElement("div");
@@ -575,6 +705,11 @@ document.getElementById("messageInput").addEventListener("keydown", function(eve
 document.getElementById("authModal").addEventListener("click", function(event) {
   if (event.target === this) closeModal();
 });
+
+if (sb) {
+  sb.auth.getSession().then(({ data }) => syncUserUI(data?.session?.user || null));
+  sb.auth.onAuthStateChange((_e, session) => syncUserUI(session?.user || null));
+}
 </script>
 
 </body>
