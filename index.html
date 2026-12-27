@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Unseen — Connect Beyond Identities</title>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -11,368 +11,414 @@
 
 <style>
 :root {
-  --bg: #06130f;
-  --panel: #0c211a;
-  --panel2: #102b21;
-  --green: #22e69a;
-  --green2: #12b879;
-  --text: #f2fff8;
-  --muted: #91aa9d;
-  --border: rgba(255,255,255,.09);
-  --danger: #ff5c77;
+  --bg: #f4f8ff;
+  --panel: #ffffff;
+  --panel2: #eaf2ff;
+  --blue: #2563eb;
+  --blue2: #1d4ed8;
+  --blue-soft: rgba(37, 99, 235, 0.1);
+  --blue-border: rgba(37, 99, 235, 0.22);
+  --text: #0f172a;
+  --muted: #64748b;
+  --border: rgba(15, 23, 42, 0.1);
+  --danger: #e11d48;
+  --ok: #10b981;
+  --shadow: 0 18px 45px rgba(37, 99, 235, 0.08);
 }
 
 * { margin:0; padding:0; box-sizing:border-box; }
 
 body {
   font-family: 'Inter', sans-serif;
-  background: radial-gradient(circle at top right,#123b2c 0,transparent 35%),var(--bg);
-  color:var(--text);
-  min-height:100dvh;
+  background: radial-gradient(circle at top right, #dbeafe 0%, transparent 40%),
+              radial-gradient(circle at bottom left, #eff6ff 0%, transparent 35%),
+              var(--bg);
+  color: var(--text);
+  min-height: 100dvh;
 }
 
-button,input,textarea { font:inherit; }
-button { cursor:pointer; }
+button, input, textarea, select { font: inherit; }
+button { cursor: pointer; }
 
 /* 3-Second Smiley Welcome Splash */
 .splash {
-  position:fixed; inset:0; z-index:999;
-  display:grid; place-items:center;
-  background:var(--bg);
-  transition:opacity .4s ease, visibility .4s ease;
+  position: fixed; inset: 0; z-index: 999;
+  display: grid; place-items: center;
+  background: var(--bg);
+  transition: opacity .4s ease, visibility .4s ease;
 }
-.splash.hide { opacity:0; visibility:hidden; pointer-events:none; }
+.splash.hide { opacity: 0; visibility: hidden; pointer-events: none; }
 .splash-box {
-  text-align:center;
-  padding:34px 28px;
-  border-radius:22px;
-  background:var(--panel);
-  border:1px solid rgba(34,230,154,.25);
-  width:min(360px,90%);
+  text-align: center;
+  padding: 36px 28px;
+  border-radius: 24px;
+  background: var(--panel);
+  border: 1px solid var(--blue-border);
+  box-shadow: var(--shadow);
+  width: min(360px, 90%);
 }
-.splash-emoji { font-size:52px; margin-bottom:12px; }
+.splash-emoji { font-size: 52px; margin-bottom: 12px; }
 .splash-bar {
-  width:180px; height:4px; margin:16px auto 0;
-  border-radius:99px; background:rgba(255,255,255,.1); overflow:hidden;
+  width: 180px; height: 5px; margin: 16px auto 0;
+  border-radius: 99px; background: var(--panel2); overflow: hidden;
 }
 .splash-bar > i {
-  display:block; height:100%; width:100%;
-  background:linear-gradient(90deg,var(--green),var(--green2));
-  transform-origin:left;
-  animation:splashFill 3s linear forwards;
+  display: block; height: 100%; width: 100%;
+  background: linear-gradient(90deg, #3b82f6, var(--blue2));
+  transform-origin: left;
+  animation: splashFill 3s linear forwards;
 }
-@keyframes splashFill { from { transform:scaleX(0); } to { transform:scaleX(1); } }
+@keyframes splashFill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 
+/* Navbar */
 .navbar {
-  height:76px;
-  padding:0 7%;
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  border-bottom:1px solid var(--border);
-  position:sticky;
-  top:0;
-  background:rgba(6,19,15,.92);
-  backdrop-filter:blur(15px);
-  z-index:10;
+  height: 76px;
+  padding: 0 7%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(15px);
+  z-index: 10;
 }
 
 .logo {
-  display:flex;
-  align-items:center;
-  gap:11px;
-  font-size:25px;
-  font-weight:800;
-  letter-spacing:-1px;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  font-size: 25px;
+  font-weight: 800;
+  letter-spacing: -1px;
+  color: var(--text);
 }
 
 .logo-icon {
-  width:40px;height:40px;
-  display:grid;place-items:center;
-  background:linear-gradient(135deg,var(--green),#087e55);
-  border-radius:13px;
-  color:#042117;
-  font-size:22px;
+  width: 40px; height: 40px;
+  display: grid; place-items: center;
+  background: linear-gradient(135deg, #3b82f6, var(--blue2));
+  border-radius: 13px;
+  color: #ffffff;
+  font-size: 22px;
+  box-shadow: 0 6px 18px rgba(37, 99, 235, 0.28);
 }
 
-.logo span { color:var(--green); }
+.logo span { color: var(--blue); }
 
-.nav-links { display:flex;gap:28px;align-items:center; }
-.nav-links a { color:var(--muted);text-decoration:none;font-size:14px; }
-.nav-links a:hover { color:var(--green); }
+.nav-links { display: flex; gap: 28px; align-items: center; }
+.nav-links a { color: var(--muted); text-decoration: none; font-size: 14px; font-weight: 500; }
+.nav-links a:hover { color: var(--blue); }
 
 .btn {
-  border:0;
-  border-radius:11px;
-  padding:12px 20px;
-  font-weight:700;
-  transition:.2s;
+  border: 0;
+  border-radius: 11px;
+  padding: 11px 18px;
+  font-weight: 700;
+  transition: .2s;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
 }
 
 .btn-primary {
-  color:#032116;
-  background:linear-gradient(135deg,var(--green),var(--green2));
-  box-shadow:0 5px 25px rgba(34,230,154,.15);
+  color: #ffffff;
+  background: linear-gradient(135deg, #3b82f6, var(--blue2));
+  box-shadow: 0 6px 20px rgba(37, 99, 235, 0.25);
 }
-
-.btn-primary:hover { transform:translateY(-2px);filter:brightness(1.1); }
+.btn-primary:hover { transform: translateY(-2px); filter: brightness(1.06); }
 
 .btn-outline {
-  background:transparent;
-  border:1px solid var(--border);
-  color:var(--text);
+  background: #ffffff;
+  border: 1px solid var(--border);
+  color: var(--text);
 }
+.btn-outline:hover { border-color: var(--blue); color: var(--blue); }
 
 .btn-danger {
-  background:rgba(255,92,119,.12);
-  border:1px solid rgba(255,92,119,.35);
-  color:#ff8fa2;
+  background: rgba(225, 29, 72, 0.08);
+  border: 1px solid rgba(225, 29, 72, 0.25);
+  color: var(--danger);
 }
 
+/* Hero Section */
 .hero {
-  max-width:1200px;
-  margin:auto;
-  padding:90px 25px 65px;
-  display:grid;
-  grid-template-columns:1.15fr .85fr;
-  gap:55px;
-  align-items:center;
+  max-width: 1200px;
+  margin: auto;
+  padding: 80px 25px 55px;
+  display: grid;
+  grid-template-columns: 1.15fr .85fr;
+  gap: 50px;
+  align-items: center;
 }
 
 .tag {
-  display:inline-block;
-  border:1px solid rgba(34,230,154,.25);
-  color:var(--green);
-  background:rgba(34,230,154,.07);
-  padding:9px 15px;
-  border-radius:50px;
-  font-size:11px;
-  letter-spacing:2px;
-  font-weight:700;
+  display: inline-block;
+  border: 1px solid var(--blue-border);
+  color: var(--blue);
+  background: var(--blue-soft);
+  padding: 8px 14px;
+  border-radius: 50px;
+  font-size: 11px;
+  letter-spacing: 1.6px;
+  font-weight: 700;
 }
 
 .hero h1 {
-  font-size:clamp(42px,6vw,72px);
-  line-height:1.08;
-  letter-spacing:-3px;
-  margin:25px 0;
+  font-size: clamp(40px, 6vw, 68px);
+  line-height: 1.08;
+  letter-spacing: -2.5px;
+  margin: 22px 0;
+  color: var(--text);
 }
-
-.hero h1 span { color:var(--green); }
+.hero h1 span { color: var(--blue); }
 
 .hero p {
-  color:var(--muted);
-  line-height:1.9;
-  max-width:570px;
-  font-size:16px;
+  color: var(--muted);
+  line-height: 1.85;
+  max-width: 560px;
+  font-size: 16px;
 }
 
-.hero-actions { display:flex;gap:13px;margin-top:32px;flex-wrap:wrap; }
+.hero-actions { display: flex; gap: 12px; margin-top: 28px; flex-wrap: wrap; }
 
-.stats { display:flex;gap:35px;margin-top:45px; }
-.stat strong { display:block;font-size:23px;color:var(--green); }
-.stat small { color:var(--muted);font-size:12px; }
+.stats { display: flex; gap: 32px; margin-top: 40px; flex-wrap: wrap; }
+.stat strong { display: block; font-size: 22px; color: var(--blue); }
+.stat small { color: var(--muted); font-size: 12px; }
 
+/* Quick Match Card (Zero-Friction) */
 .preview {
-  background:linear-gradient(145deg,#123529,#0a1b14);
-  border:1px solid rgba(34,230,154,.18);
-  padding:25px;
-  border-radius:25px;
-  box-shadow:0 25px 80px rgba(0,0,0,.3);
+  background: #ffffff;
+  border: 1px solid var(--blue-border);
+  padding: 25px;
+  border-radius: 25px;
+  box-shadow: var(--shadow);
 }
-
-.preview-top { display:flex;justify-content:space-between;align-items:center;margin-bottom:25px; }
-.online { color:var(--green);font-size:12px; }
-.online:before { content:"●";margin-right:7px; }
+.preview-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+.online { color: var(--ok); font-size: 12px; font-weight: 600; }
+.online:before { content: "●"; margin-right: 6px; }
 
 .match-card {
-  background:rgba(255,255,255,.04);
-  border:1px solid var(--border);
-  border-radius:18px;
-  padding:25px;
-  text-align:center;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 20px;
 }
-
-.avatar {
-  width:75px;height:75px;border-radius:50%;
-  background:linear-gradient(135deg,#22e69a,#155a40);
-  display:grid;place-items:center;
-  font-size:30px;margin:0 auto 15px;
+.vibe-row { display: flex; flex-wrap: wrap; gap: 7px; margin: 10px 0 14px; }
+.vibe-chip {
+  padding: 6px 12px; border-radius: 99px; font-size: 12px; font-weight: 600;
+  background: #ffffff; border: 1px solid var(--border); color: var(--muted);
 }
-
-.match-card h3 { margin-bottom:7px; }
-.match-card p { font-size:12px;color:var(--muted); }
-
-.match-options { display:flex;gap:10px;margin-top:20px; }
-.match-options button { flex:1; }
-
-.section {
-  max-width:1200px;
-  margin:auto;
-  padding:65px 25px;
+.vibe-chip.active {
+  background: var(--blue-soft); border-color: var(--blue); color: var(--blue);
 }
-
-.section-heading { text-align:center;margin-bottom:40px; }
-.section-heading h2 { font-size:35px;margin-bottom:12px; }
-.section-heading p { color:var(--muted); }
-
-.feature-grid {
-  display:grid;
-  grid-template-columns:repeat(3,1fr);
-  gap:18px;
+.safety-check {
+  display: flex; align-items: flex-start; gap: 8px; font-size: 12px;
+  color: var(--muted); margin: 12px 0 16px; cursor: pointer;
 }
+.safety-check input { margin-top: 2px; accent-color: var(--blue); }
+.match-options { display: flex; gap: 10px; }
+.match-options button { flex: 1; }
 
+/* Sections */
+.section { max-width: 1200px; margin: auto; padding: 60px 25px; }
+.section-heading { text-align: center; margin-bottom: 38px; }
+.section-heading h2 { font-size: 34px; margin-bottom: 10px; }
+.section-heading p { color: var(--muted); }
+
+.feature-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
 .feature {
-  background:var(--panel);
-  border:1px solid var(--border);
-  padding:26px;
-  border-radius:18px;
-  transition:.25s;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  padding: 24px;
+  border-radius: 18px;
+  transition: .2s;
+  box-shadow: 0 8px 25px rgba(15, 23, 42, 0.03);
 }
+.feature:hover { border-color: var(--blue); transform: translateY(-4px); }
+.feature-icon { font-size: 26px; margin-bottom: 14px; }
+.feature h3 { margin-bottom: 8px; font-size: 16px; }
+.feature p { color: var(--muted); font-size: 13px; line-height: 1.75; }
 
-.feature:hover { border-color:rgba(34,230,154,.4);transform:translateY(-4px); }
-.feature-icon { font-size:27px;margin-bottom:18px; }
-.feature h3 { margin-bottom:10px;font-size:17px; }
-.feature p { color:var(--muted);font-size:13px;line-height:1.8; }
-
+/* Chat Workspace */
 .chat-section {
-  max-width:1200px;
-  margin:40px auto;
-  padding:25px;
-  display:grid;
-  grid-template-columns:250px 1fr;
-  gap:18px;
+  max-width: 1200px;
+  margin: 30px auto 50px;
+  padding: 20px;
+  display: grid;
+  grid-template-columns: 260px 1fr;
+  gap: 18px;
 }
 
-.sidebar,.chat-panel {
-  background:var(--panel);
-  border:1px solid var(--border);
-  border-radius:18px;
+.sidebar, .chat-panel {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  box-shadow: var(--shadow);
 }
-
-.sidebar { padding:20px; }
-.sidebar h3 { margin-bottom:20px; }
+.sidebar { padding: 20px; }
+.sidebar h3 { margin-bottom: 16px; font-size: 16px; }
 .menu-item {
-  padding:13px;
-  color:var(--muted);
-  border-radius:10px;
-  margin:5px 0;
-  cursor:pointer;
+  padding: 12px; color: var(--muted); border-radius: 10px;
+  margin: 4px 0; cursor: pointer; font-weight: 500; font-size: 14px;
 }
-.menu-item:hover,.menu-item.active { background:rgba(34,230,154,.1);color:var(--green); }
+.menu-item:hover, .menu-item.active { background: var(--blue-soft); color: var(--blue); }
 
-.chat-panel { min-height:530px;display:flex;flex-direction:column; }
+.chat-panel { min-height: 560px; display: flex; flex-direction: column; overflow: hidden; }
 .chat-header {
-  padding:18px 22px;
-  border-bottom:1px solid var(--border);
-  display:flex;justify-content:space-between;align-items:center;
-  gap:10px; flex-wrap:wrap;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border);
+  display: flex; justify-content: space-between; align-items: center;
+  gap: 10px; flex-wrap: wrap;
+  background: #fafcff;
 }
-.chat-header small { color:var(--green); }
-.chat-header-actions { display:flex; gap:8px; flex-wrap:wrap; }
-.chat-messages { flex:1;padding:22px;display:flex;flex-direction:column;gap:15px;max-height:420px;overflow-y:auto; }
+.chat-header small { color: var(--blue); font-weight: 600; }
+.chat-header-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+.chat-messages {
+  flex: 1; padding: 20px; display: flex; flex-direction: column;
+  gap: 12px; max-height: 400px; overflow-y: auto;
+  background: #f8fbff;
+}
 .message {
-  max-width:75%;
-  padding:13px 16px;
-  border-radius:15px;
-  background:var(--panel2);
-  font-size:14px;
-  line-height:1.6;
-  word-break:break-word;
+  max-width: 75%;
+  padding: 12px 16px;
+  border-radius: 16px;
+  background: #ffffff;
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.55;
+  word-break: break-word;
+  align-self: flex-start;
+  border-bottom-left-radius: 4px;
 }
-.message.me { align-self:flex-end;background:#126c4a; }
-.message small { display:block;color:#b8d9ca;font-size:10px;margin-top:5px; }
+.message.me {
+  align-self: flex-end;
+  background: linear-gradient(135deg, #3b82f6, var(--blue2));
+  color: #ffffff;
+  border: none;
+  border-bottom-right-radius: 4px;
+  border-bottom-left-radius: 16px;
+}
+.message small {
+  display: block; font-size: 10px; margin-top: 5px;
+  color: var(--muted);
+}
+.message.me small { color: rgba(255, 255, 255, 0.8); }
+
+.typing-bar {
+  min-height: 24px; padding: 2px 20px;
+  font-size: 12px; color: var(--blue); font-weight: 600;
+  background: #f8fbff;
+}
 
 .blur-wrap {
-  position:relative; border-radius:12px; overflow:hidden;
-  border:1px solid var(--border); cursor:pointer; max-width:240px;
+  position: relative; border-radius: 12px; overflow: hidden;
+  border: 1px solid var(--border); cursor: pointer; max-width: 240px;
 }
-.blur-wrap img { display:block; width:100%; transition:filter .25s ease; }
-.blur-wrap.blurred img { filter:blur(18px) brightness(.75); }
+.blur-wrap img { display: block; width: 100%; transition: filter .25s ease; }
+.blur-wrap.blurred img { filter: blur(18px) brightness(.8); }
 .blur-tag {
-  position:absolute; inset:0; display:grid; place-items:center;
-  font-size:12px; font-weight:700; color:#fff; text-shadow:0 2px 8px #000;
+  position: absolute; inset: 0; display: grid; place-items: center;
+  font-size: 12px; font-weight: 700; color: #fff; text-shadow: 0 2px 8px #000;
 }
-.blur-wrap:not(.blurred) .blur-tag { display:none; }
+.blur-wrap:not(.blurred) .blur-tag { display: none; }
+
+.icebreakers {
+  display: flex; gap: 6px; flex-wrap: wrap;
+  padding: 10px 16px 0; background: #ffffff;
+  border-top: 1px solid var(--border);
+}
+.ice-chip {
+  font-size: 12px; padding: 5px 11px; border-radius: 99px;
+  border: 1px solid var(--blue-border); background: var(--blue-soft);
+  color: var(--blue); font-weight: 500;
+}
+.ice-chip:hover { background: var(--blue); color: #fff; }
 
 .chat-input {
-  padding:17px;
-  border-top:1px solid var(--border);
-  display:flex;gap:10px;
-  align-items:center;
+  padding: 12px 16px 16px;
+  display: flex; gap: 8px; align-items: center;
+  background: #ffffff;
 }
 .chat-input input {
-  flex:1;min-width:0;
-  background:#071a13;
-  border:1px solid var(--border);
-  border-radius:10px;
-  color:white;padding:13px;
-  outline:none;
+  flex: 1; min-width: 0;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  color: var(--text); padding: 12px 14px;
+  outline: none;
 }
-.chat-input input:focus { border-color:var(--green); }
+.chat-input input:focus { border-color: var(--blue); }
 
 footer {
-  border-top:1px solid var(--border);
-  text-align:center;
-  padding:35px 15px;
-  color:var(--muted);
-  font-size:13px;
+  border-top: 1px solid var(--border);
+  text-align: center;
+  padding: 35px 15px;
+  color: var(--muted);
+  font-size: 13px;
+  background: #ffffff;
 }
-footer strong { color:var(--green); }
+footer strong { color: var(--blue); }
 
+/* Modal */
 .modal {
-  position:fixed;inset:0;
-  background:rgba(0,0,0,.8);
-  display:none;place-items:center;
-  z-index:30;padding:15px;
+  position: fixed; inset: 0;
+  background: rgba(15, 23, 42, 0.55);
+  backdrop-filter: blur(6px);
+  display: none; place-items: center;
+  z-index: 40; padding: 15px;
 }
-.modal.show { display:grid; }
+.modal.show { display: grid; }
 .modal-box {
-  width:100%;max-width:420px;
-  background:#0c211a;
-  border:1px solid rgba(34,230,154,.2);
-  border-radius:20px;padding:28px;
-  position:relative;
+  width: 100%; max-width: 420px;
+  background: #ffffff;
+  border: 1px solid var(--blue-border);
+  border-radius: 22px; padding: 28px;
+  position: relative;
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.2);
 }
-.modal-box h2 { margin-bottom:10px; }
-.modal-box p { color:var(--muted);font-size:13px;margin-bottom:20px; }
+.modal-box h2 { margin-bottom: 8px; color: var(--text); }
+.modal-box p { color: var(--muted); font-size: 13px; margin-bottom: 18px; }
 .close {
-  position:absolute;right:18px;top:15px;
-  background:none;border:0;color:white;font-size:25px;
+  position: absolute; right: 18px; top: 14px;
+  background: none; border: 0; color: var(--muted); font-size: 26px;
 }
 .social {
-  width:100%;padding:12px;
-  border:1px solid var(--border);
-  background:#102b21;color:white;
-  border-radius:10px;margin:5px 0;
+  width: 100%; padding: 12px;
+  border: 1px solid var(--border);
+  background: var(--bg); color: var(--text);
+  border-radius: 11px; margin: 5px 0; font-weight: 600;
 }
-.divider { text-align:center;color:var(--muted);margin:15px 0;font-size:12px; }
+.divider { text-align: center; color: var(--muted); margin: 14px 0; font-size: 11px; font-weight: 600; }
 .form-input {
-  width:100%;padding:13px;
-  border-radius:9px;border:1px solid var(--border);
-  background:#071a13;color:white;
-  margin-bottom:12px;outline:none;
+  width: 100%; padding: 12px 14px;
+  border-radius: 10px; border: 1px solid var(--border);
+  background: var(--bg); color: var(--text);
+  margin-bottom: 10px; outline: none;
 }
-.form-input:focus { border-color:var(--green); }
-.modal-box .btn-primary { width:100%;margin-top:5px; }
-.auth-status { font-size:12px;color:var(--green);min-height:18px;margin-bottom:8px; }
-.switch { text-align:center;margin-top:18px;font-size:13px;color:var(--muted); }
-.switch a { color:var(--green);cursor:pointer; }
-.hidden { display:none !important; }
+.form-input:focus { border-color: var(--blue); }
+.modal-box .btn-primary { width: 100%; margin-top: 4px; }
+.auth-status { font-size: 12px; color: var(--blue); min-height: 18px; margin-bottom: 8px; font-weight: 600; }
+.switch { text-align: center; margin-top: 16px; font-size: 13px; color: var(--muted); }
+.switch a { color: var(--blue); cursor: pointer; font-weight: 600; }
+.hidden { display: none !important; }
 
-@media(max-width:850px) {
-  .hero { grid-template-columns:1fr;padding-top:60px; }
-  .feature-grid { grid-template-columns:repeat(2,1fr); }
-  .nav-links { display:none; }
+@media(max-width: 860px) {
+  .hero { grid-template-columns: 1fr; padding-top: 50px; }
+  .feature-grid { grid-template-columns: repeat(2, 1fr); }
+  .nav-links { display: none; }
 }
-@media(max-width:600px) {
-  .hero h1 { letter-spacing:-2px; }
-  .feature-grid { grid-template-columns:1fr; }
-  .chat-section { grid-template-columns:1fr;padding:12px; }
-  .sidebar { display:none; }
-  .stats { gap:20px; }
-  .navbar { padding:0 17px; }
-  .hero { padding-left:18px;padding-right:18px; }
+@media(max-width: 600px) {
+  .hero h1 { letter-spacing: -1.5px; }
+  .feature-grid { grid-template-columns: 1fr; }
+  .chat-section { grid-template-columns: 1fr; padding: 12px; }
+  .sidebar { display: none; }
+  .navbar { padding: 0 16px; }
+  .hero { padding-left: 16px; padding-right: 16px; }
 }
 </style>
 </head>
@@ -407,41 +453,53 @@ footer strong { color:var(--green); }
 <main>
 <section class="hero" id="home">
   <div>
-    <span class="tag">CONNECT BEYOND IDENTITIES</span>
+    <span class="tag">ANONYMOUS • REAL-TIME • SAFE</span>
 
     <h1>Every stranger<br>has a <span>story.</span></h1>
 
     <p>
-      Every stranger is a story waiting to be discovered.
-      Welcome to a place where distance disappears, conversations
-      begin, and strangers become meaningful connections.
-      Your next great conversation starts here.
+      Start a private 1-on-1 conversation in seconds — no sign-up required.
+      Choose your vibe, stay anonymous, and connect with real people in real time.
     </p>
 
     <div class="hero-actions">
-      <button class="btn btn-primary" onclick="openModal()">Start Your Journey →</button>
+      <button class="btn btn-primary" onclick="findStranger()">Start Matching →</button>
       <a href="#features"><button class="btn btn-outline">Explore Features</button></a>
     </div>
 
     <div class="stats">
-      <div class="stat"><strong>24/7</strong><small>Always Available</small></div>
-      <div class="stat"><strong>∞</strong><small>Daily Text Chat</small></div>
-      <div class="stat"><strong>100%</strong><small>Privacy Focused</small></div>
+      <div class="stat"><strong id="onlineStat">1 Online</strong><small>Live Presence</small></div>
+      <div class="stat"><strong>∞</strong><small>Free Text Chat</small></div>
+      <div class="stat"><strong>100%</strong><small>Privacy Guarded</small></div>
     </div>
   </div>
 
   <div class="preview">
     <div class="preview-top">
-      <div class="logo">Un<span>seen</span></div>
-      <div class="online">Online</div>
+      <div class="logo" style="font-size:20px;">
+        <div class="logo-icon" style="width:32px;height:32px;font-size:16px;border-radius:10px;">♡</div>
+        Un<span>seen</span>
+      </div>
+      <div class="online" id="cardOnline">Online</div>
     </div>
 
     <div class="match-card">
-      <div class="avatar">✦</div>
-      <h3>Someone is waiting...</h3>
-      <p>Discover a new connection today.</p>
+      <strong style="font-size:14px;">Pick your vibe (optional)</strong>
+      <div class="vibe-row" id="vibeRow">
+        <button type="button" class="vibe-chip active" data-v="Chill">Chill</button>
+        <button type="button" class="vibe-chip" data-v="Tech">Tech</button>
+        <button type="button" class="vibe-chip" data-v="Gaming">Gaming</button>
+        <button type="button" class="vibe-chip" data-v="Music">Music</button>
+        <button type="button" class="vibe-chip" data-v="Late Night">Late Night</button>
+      </div>
+
+      <label class="safety-check">
+        <input type="checkbox" id="agree18" checked>
+        <span>I am 18+ and agree to keep conversations respectful (anti-spam & link guard enabled).</span>
+      </label>
+
       <div class="match-options">
-        <button class="btn btn-outline" onclick="jumpToChat('Guest chat ready')">Join Chat</button>
+        <button class="btn btn-outline" onclick="jumpToChat('Guest chat ready')">Open Chat</button>
         <button class="btn btn-primary" onclick="findStranger()">Find Stranger</button>
       </div>
     </div>
@@ -450,44 +508,45 @@ footer strong { color:var(--green); }
 
 <section class="section" id="features">
   <div class="section-heading">
-    <h2>Everything in One Place</h2>
-    <p>Connect, communicate and discover new people.</p>
+    <h2>Everything You Need</h2>
+    <p>Fast, ephemeral, privacy-first conversations.</p>
   </div>
 
   <div class="feature-grid">
-    <div class="feature"><div class="feature-icon">💬</div><h3>Unlimited Daily Text</h3><p>Enjoy text conversations without a daily message quota, with reasonable anti-spam protection.</p></div>
-    <div class="feature"><div class="feature-icon">🎲</div><h3>Random Matching</h3><p>Meet new people based on your preferences and interests.</p></div>
-    <div class="feature"><div class="feature-icon">📷</div><h3>Photo Sharing</h3><p>Share photos with EXIF stripping and blur-by-default privacy guard.</p></div>
-    <div class="feature"><div class="feature-icon">🎙️</div><h3>Voice Chat</h3><p>Coming soon — voice messages and live voice conversations.</p></div>
-    <div class="feature"><div class="feature-icon">📹</div><h3>Video Chat</h3><p>Coming soon — face-to-face real-time video conversations.</p></div>
-    <div class="feature"><div class="feature-icon">🕘</div><h3>Chat History</h3><p>Return to previous conversations and access saved messages.</p></div>
-    <div class="feature"><div class="feature-icon">👥</div><h3>Friends & Connections</h3><p>Coming soon — send friend requests and keep in touch.</p></div>
-    <div class="feature"><div class="feature-icon">🌍</div><h3>Global Community</h3><p>Discover people from different countries and cultures.</p></div>
-    <div class="feature"><div class="feature-icon">🌐</div><h3>Instant Translation</h3><p>Coming soon — communicate across languages.</p></div>
-    <div class="feature"><div class="feature-icon">🏠</div><h3>Public Chat Rooms</h3><p>Coming soon — join communities and group conversations.</p></div>
-    <div class="feature"><div class="feature-icon">🔔</div><h3>Smart Notifications</h3><p>Real-time alerts when a stranger matches or replies.</p></div>
-    <div class="feature"><div class="feature-icon">🛡️</div><h3>Privacy & Safety</h3><p>Block, report and control who can contact you.</p></div>
+    <div class="feature"><div class="feature-icon">⚡</div><h3>Zero-Friction Entry</h3><p>Jump straight into matching as a guest without mandatory signup or forms.</p></div>
+    <div class="feature"><div class="feature-icon">🎲</div><h3>Live Matchmaking</h3><p>Real-time Supabase RPC pairing with vibe tags and auto-reconnect support.</p></div>
+    <div class="feature"><div class="feature-icon">🛡️</div><h3>Anti-Doxxing & Link Guard</h3><p>Automatically masks suspicious links and phone numbers to keep chats safer.</p></div>
+    <div class="feature"><div class="feature-icon">📷</div><h3>Blur Photo Guard</h3><p>Photos are EXIF-stripped, compressed, and blurred by default until tapped.</p></div>
+    <div class="feature"><div class="feature-icon">💬</div><h3>Icebreakers & Typing</h3><p>Ready-to-send conversation starters, live typing indicator, and read receipts.</p></div>
+    <div class="feature"><div class="feature-icon">🚩</div><h3>Instant Report & Block</h3><p>One-click report saves directly to the database and disconnects abusive rooms.</p></div>
   </div>
 </section>
 
 <section class="chat-section" id="chat">
   <aside class="sidebar">
     <h3>Unseen Menu</h3>
-    <div class="menu-item active" onclick="setMenu(this, 'Stranger Conversation')">💬 Chat</div>
+    <div class="menu-item active" onclick="setMenu(this, 'Stranger Conversation')">💬 Live Chat</div>
     <div class="menu-item" onclick="findStranger()">🎲 Find Stranger</div>
-    <div class="menu-item" onclick="setMenu(this, 'Chat History (Coming Soon)')">🕘 Chat History</div>
-    <div class="menu-item" onclick="setMenu(this, 'Friends (Coming Soon)')">👥 Friends</div>
-    <div class="menu-item" onclick="setMenu(this, 'Chat Rooms (Coming Soon)')">🏠 Chat Rooms</div>
-    <div class="menu-item" onclick="openModal()">👤 My Profile</div>
+    <div class="menu-item" onclick="reconnectRoom()">🔄 Reconnect Room</div>
+    <div class="menu-item" onclick="openModal()">👤 Account (Optional)</div>
     <div class="menu-item" onclick="setMenu(this, 'Safety Center')">🛡️ Safety Center</div>
+    <div style="margin-top:20px;padding:12px;border-radius:12px;background:var(--bg);border:1px solid var(--border);font-size:12px;color:var(--muted);">
+      <strong style="color:var(--text);">Shortcuts</strong><br>
+      Enter — Send message<br>
+      Esc — Next stranger
+    </div>
   </aside>
 
   <div class="chat-panel">
     <div class="chat-header">
-      <div><strong id="chatRoomTitle">Stranger Conversation</strong><br><small id="chatStatus">● Waiting for connection</small></div>
+      <div>
+        <strong id="chatRoomTitle">Stranger Conversation</strong><br>
+        <small id="chatStatus">● Waiting for connection</small>
+      </div>
       <div class="chat-header-actions">
-        <button class="btn btn-danger" style="padding:8px 14px;font-size:12px;" onclick="reportCurrentRoom()">🚩 Report</button>
-        <button class="btn btn-outline" style="padding:8px 14px;font-size:12px;" onclick="findStranger()">Find Stranger</button>
+        <button class="btn btn-outline" style="padding:8px 12px;font-size:12px;" onclick="reconnectRoom()">🔄</button>
+        <button class="btn btn-outline" style="padding:8px 12px;font-size:12px;" onclick="findStranger()">⏭️ Next</button>
+        <button class="btn btn-danger" style="padding:8px 12px;font-size:12px;" onclick="reportCurrentRoom()">🚩 Report</button>
       </div>
     </div>
 
@@ -497,13 +556,21 @@ footer strong { color:var(--green); }
         <small>System message</small>
       </div>
       <div class="message">
-        Click "Find Stranger" to connect in real time.
+        Tap "Find Stranger" to connect with someone live.
         <small>System message</small>
       </div>
     </div>
 
+    <div class="typing-bar" id="typingBar"></div>
+
+    <div class="icebreakers">
+      <button type="button" class="ice-chip" onclick="sendQuick('Hey! What brings you here tonight?')">👋 Say hi</button>
+      <button type="button" class="ice-chip" onclick="sendQuick('Tea or coffee right now?')">☕ Tea or coffee?</button>
+      <button type="button" class="ice-chip" onclick="sendQuick('What song is stuck in your head lately?')">🎵 Current song?</button>
+    </div>
+
     <div class="chat-input">
-      <label class="btn btn-outline" title="Send blurred photo (EXIF stripped)" style="padding:11px 14px;">
+      <label class="btn btn-outline" title="Send blurred photo (EXIF stripped)" style="padding:10px 13px;">
         📷
         <input type="file" id="photoInput" accept="image/*" hidden>
       </label>
@@ -516,33 +583,33 @@ footer strong { color:var(--green); }
 <section class="section" id="safety">
   <div class="section-heading">
     <h2>Your Safety Matters</h2>
-    <p>Privacy and security should always come first.</p>
+    <p>Privacy and control are built right in.</p>
   </div>
 
   <div class="feature-grid">
-    <div class="feature"><div class="feature-icon">🔒</div><h3>Secure Accounts</h3><p>Account authentication and protected sessions via Supabase.</p></div>
-    <div class="feature"><div class="feature-icon">🚫</div><h3>Block & Report</h3><p>Control unwanted interactions and report abusive users directly to the database.</p></div>
-    <div class="feature"><div class="feature-icon">🧑‍⚖️</div><h3>Moderation</h3><p>Community guidelines and blur-by-default photo protection.</p></div>
+    <div class="feature"><div class="feature-icon">🔒</div><h3>Ephemeral by Design</h3><p>No mandatory personal profile needed to chat anonymously.</p></div>
+    <div class="feature"><div class="feature-icon">🚫</div><h3>Block & Report</h3><p>Suspicious links/numbers are filtered and reports log straight to Supabase.</p></div>
+    <div class="feature"><div class="feature-icon">🛡️</div><h3>Media Privacy</h3><p>All shared photos strip EXIF metadata locally before sending.</p></div>
   </div>
 </section>
 </main>
 
 <footer>
-  <div class="logo" style="justify-content:center;margin-bottom:15px">
+  <div class="logo" style="justify-content:center;margin-bottom:12px;">
     <div class="logo-icon">♡</div> Un<span>seen</span>
   </div>
   <p>Connect Beyond Identities.</p>
-  <p style="margin-top:15px">© <span id="year"></span> Unseen. All rights reserved.</p>
-  <p style="margin-top:10px">Developed By <strong>MD. Obaid Hasan Suad</strong></p>
+  <p style="margin-top:12px;">© <span id="year"></span> Unseen. All rights reserved.</p>
+  <p style="margin-top:8px;">Developed By <strong>MD. Obaid Hasan Suad</strong></p>
 </footer>
 
-<!-- LOGIN / SIGNUP MODAL -->
+<!-- OPTIONAL ACCOUNT MODAL -->
 <div class="modal" id="authModal">
   <div class="modal-box">
     <button class="close" onclick="closeModal()">×</button>
 
     <h2 id="modalTitle">Welcome to Unseen</h2>
-    <p id="modalDescription">Sign in to discover your next conversation.</p>
+    <p id="modalDescription">Account is optional — continue as guest or sign in.</p>
 
     <div id="signedInBox" class="hidden">
       <div class="auth-status" id="signedInLabel"></div>
@@ -551,21 +618,16 @@ footer strong { color:var(--green); }
     </div>
 
     <div id="authFormArea">
-      <div id="socialOptions">
-        <button class="social" type="button" onclick="continueAsGuest()">👤 Continue as Guest</button>
-      </div>
-
+      <button class="social" type="button" onclick="continueAsGuest()">👤 Continue as Guest</button>
       <div class="divider">OR CONTINUE WITH EMAIL</div>
 
       <div id="signupFields" class="hidden">
         <input class="form-input" id="authUsername" type="text" placeholder="Your username">
       </div>
-
       <input class="form-input" id="authEmail" type="email" placeholder="Email address">
       <input class="form-input" id="authPassword" type="password" placeholder="Password (min 6 chars)">
 
       <div class="auth-status" id="authStatus"></div>
-
       <button class="btn btn-primary" id="submitAuth" type="button" onclick="submitEmailAuth()">Sign In</button>
 
       <div class="switch">
@@ -577,9 +639,8 @@ footer strong { color:var(--green); }
 </div>
 
 <script>
-// 1) Year & 3-second Splash (Runs first, crash-proof)
+// 1) Year & 3-second Splash (crash-proof)
 document.getElementById("year").textContent = new Date().getFullYear();
-
 setTimeout(() => {
   const splash = document.getElementById("splash");
   if (!splash) return;
@@ -587,7 +648,7 @@ setTimeout(() => {
   setTimeout(() => splash.remove(), 450);
 }, 3000);
 
-// 2) Safe Supabase Initialization
+// 2) Safe Supabase Init
 const SUPABASE_URL = "https://dbuzhkgeldxmmjvzjlab.supabase.co";
 const SUPABASE_KEY = "sb_publishable_P5lkeylVtNAcjCoaqw5iuA_pe5BAe_Y";
 
@@ -604,47 +665,79 @@ try {
 
 // 3) State
 let isSignup = false;
+let selectedVibe = "Chill";
 let currentUserId = null;
 let currentRoomId = null;
 let roomChannel = null;
 let waitChannel = null;
+let presenceChannel = null;
 let matchPollTimer = null;
+let typingTimer = null;
+const BLOCKED_KEY = "unseen_blocked_rooms";
+const SPAM_PATTERNS = [/free\s*crypto/i, /t\.me\/\+/i, /casino\s*bonus/i, /bit\.ly\//i];
+const PHONE_PATTERN = /(\+?88)?01[3-9]\d{8}/;
 
-// 4) Modal & Auth Functions
+function getBlocked() {
+  try { return JSON.parse(localStorage.getItem(BLOCKED_KEY) || "[]"); }
+  catch (_) { return []; }
+}
+function addBlocked(rid) {
+  try {
+    const arr = getBlocked();
+    if (!arr.includes(rid)) arr.push(rid);
+    localStorage.setItem(BLOCKED_KEY, JSON.stringify(arr));
+  } catch (_) {}
+}
+
+// Vibe Chips
+document.querySelectorAll("#vibeRow .vibe-chip").forEach((btn) => {
+  btn.onclick = () => {
+    document.querySelectorAll("#vibeRow .vibe-chip").forEach((b) => b.classList.remove("active"));
+    btn.classList.add("active");
+    selectedVibe = btn.dataset.v;
+  };
+});
+
+// 4) Auth Modal
 function openModal() {
   document.getElementById("authStatus").textContent = "";
   document.getElementById("authModal").classList.add("show");
 }
-
 function closeModal() {
   document.getElementById("authModal").classList.remove("show");
 }
-
 function toggleAuth() {
   isSignup = !isSignup;
-  document.getElementById("modalTitle").textContent =
-    isSignup ? "Create Your Account" : "Welcome to Unseen";
-  document.getElementById("modalDescription").textContent =
-    isSignup ? "Join Unseen and start discovering people." :
-    "Sign in to discover your next conversation.";
+  document.getElementById("modalTitle").textContent = isSignup ? "Create Your Account" : "Welcome to Unseen";
+  document.getElementById("modalDescription").textContent = isSignup ? "Join Unseen to sync your preferences." : "Account is optional — continue as guest or sign in.";
   document.getElementById("signupFields").classList.toggle("hidden", !isSignup);
-  document.getElementById("submitAuth").textContent =
-    isSignup ? "Create Account" : "Sign In";
-  document.getElementById("switchText").textContent =
-    isSignup ? "Already have an account?" : "Don't have an account?";
-  document.getElementById("switchLink").textContent =
-    isSignup ? "Sign In" : "Create Account";
+  document.getElementById("submitAuth").textContent = isSignup ? "Create Account" : "Sign In";
+  document.getElementById("switchText").textContent = isSignup ? "Already have an account?" : "Don't have an account?";
+  document.getElementById("switchLink").textContent = isSignup ? "Sign In" : "Create Account";
   document.getElementById("authStatus").textContent = "";
 }
-
 function syncUserUI(user) {
   const logged = Boolean(user && !user.is_anonymous && user.email);
   document.getElementById("navAuthBtn").textContent = logged ? user.email.split("@")[0] : "Sign In / Join";
   document.getElementById("signedInBox").classList.toggle("hidden", !logged);
   document.getElementById("authFormArea").classList.toggle("hidden", logged);
-  if (logged) {
-    document.getElementById("signedInLabel").textContent = "Signed in as " + user.email;
-  }
+  if (logged) document.getElementById("signedInLabel").textContent = "Signed in as " + user.email;
+}
+
+function initPresence(uid) {
+  if (!sb) return;
+  try {
+    if (presenceChannel) sb.removeChannel(presenceChannel);
+    presenceChannel = sb.channel("unseen-presence", { config: { presence: { key: uid } } })
+      .on("presence", { event: "sync" }, () => {
+        const count = Math.max(1, Object.keys(presenceChannel.presenceState()).length);
+        document.getElementById("onlineStat").textContent = `${count} Online`;
+        document.getElementById("cardOnline").textContent = `${count} Online`;
+      })
+      .subscribe(async (st) => {
+        if (st === "SUBSCRIBED") await presenceChannel.track({ vibe: selectedVibe, at: Date.now() });
+      });
+  } catch (_) {}
 }
 
 async function ensureAuthUser() {
@@ -657,16 +750,16 @@ async function ensureAuthUser() {
     if (session?.user) {
       currentUserId = session.user.id;
       syncUserUI(session.user);
+      initPresence(currentUserId);
       return currentUserId;
     }
     const anon = await sb.auth.signInAnonymously();
     if (!anon.error && anon.data?.user) {
       currentUserId = anon.data.user.id;
+      initPresence(currentUserId);
       return currentUserId;
     }
-  } catch (err) {
-    console.warn("Auth check error:", err);
-  }
+  } catch (_) {}
   currentUserId = currentUserId || "guest_" + Date.now();
   return currentUserId;
 }
@@ -675,28 +768,20 @@ async function submitEmailAuth() {
   const email = document.getElementById("authEmail").value.trim();
   const password = document.getElementById("authPassword").value;
   const statusEl = document.getElementById("authStatus");
-
   if (!email || password.length < 6) {
     statusEl.textContent = "Enter a valid email and 6+ char password.";
     return;
   }
   if (!sb) {
-    statusEl.textContent = "Auth client unavailable. Use Continue as Guest.";
+    statusEl.textContent = "Auth unavailable. Use Continue as Guest.";
     return;
   }
-
   statusEl.textContent = "Please wait...";
   try {
-    const res = isSignup
-      ? await sb.auth.signUp({ email, password })
-      : await sb.auth.signInWithPassword({ email, password });
-
-    if (res.error) {
-      statusEl.textContent = res.error.message;
-      return;
-    }
+    const res = isSignup ? await sb.auth.signUp({ email, password }) : await sb.auth.signInWithPassword({ email, password });
+    if (res.error) { statusEl.textContent = res.error.message; return; }
     if (isSignup && !res.data?.session) {
-      statusEl.textContent = "Confirmation email sent. Check inbox or Continue as Guest.";
+      statusEl.textContent = "Check your inbox to confirm, or Continue as Guest.";
       return;
     }
     currentUserId = res.data.user.id;
@@ -714,15 +799,23 @@ async function continueAsGuest() {
 }
 
 async function signOutUser() {
-  if (sb) {
-    try { await sb.auth.signOut(); } catch (_) {}
-  }
+  if (sb) { try { await sb.auth.signOut(); } catch (_) {} }
   syncUserUI(null);
   currentUserId = null;
   await ensureAuthUser();
 }
 
-// 5) Chat UI Helpers
+// 5) Anti-Doxxing & Link Guard
+function sanitizeText(raw) {
+  let clean = String(raw || "");
+  if (SPAM_PATTERNS.some((rx) => rx.test(clean))) {
+    return "[Filtered suspicious link]";
+  }
+  clean = clean.replace(PHONE_PATTERN, "[Hidden number]");
+  return clean;
+}
+
+// 6) Chat UI
 function appendSystemMsg(text) {
   const container = document.getElementById("messages");
   const message = document.createElement("div");
@@ -735,10 +828,11 @@ function appendSystemMsg(text) {
   container.scrollTop = container.scrollHeight;
 }
 
-function appendChatBubble(text, side, mediaUrl = null) {
+function appendChatBubble(text, side, mediaUrl = null, msgId = null) {
   const container = document.getElementById("messages");
   const message = document.createElement("div");
   message.className = "message" + (side === "me" ? " me" : "");
+  if (msgId) message.dataset.mid = msgId;
 
   if (mediaUrl) {
     const wrap = document.createElement("div");
@@ -754,18 +848,23 @@ function appendChatBubble(text, side, mediaUrl = null) {
     wrap.appendChild(tag);
     message.appendChild(wrap);
   } else {
-    message.textContent = text;
+    message.textContent = sanitizeText(text);
   }
 
   const time = document.createElement("small");
-  time.textContent = new Date().toLocaleTimeString([], {
-    hour: "2-digit",
-    minute: "2-digit"
-  });
+  time.dataset.meta = "1";
+  time.textContent = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) + (side === "me" ? " • ✓" : "");
   message.appendChild(time);
 
   container.appendChild(message);
   container.scrollTop = container.scrollHeight;
+}
+
+function markSeen(msgId) {
+  const el = document.querySelector(`[data-mid="${msgId}"] small[data-meta="1"]`);
+  if (el && el.textContent.includes("✓") && !el.textContent.includes("✓✓")) {
+    el.textContent = el.textContent.replace("✓", "✓✓");
+  }
 }
 
 function jumpToChat(statusText) {
@@ -779,7 +878,7 @@ function setMenu(el, title) {
   document.getElementById("chatRoomTitle").textContent = title;
 }
 
-// 6) Realtime Matchmaking & Messaging
+// 7) Matchmaking & Realtime
 function stopMatching() {
   clearInterval(matchPollTimer);
   matchPollTimer = null;
@@ -790,38 +889,57 @@ function stopMatching() {
 }
 
 async function joinRoomChannel(roomId) {
+  if (getBlocked().includes(roomId)) return;
   stopMatching();
   currentRoomId = roomId;
   document.getElementById("chatRoomTitle").textContent = `Stranger (${String(roomId).slice(0, 6)})`;
-  document.getElementById("chatStatus").textContent = "● Connected";
+  document.getElementById("chatStatus").textContent = `● Connected • ${selectedVibe}`;
   document.getElementById("chat").scrollIntoView({ behavior: "smooth" });
   appendSystemMsg("Connected to a stranger! Say hi 👋");
 
   if (!sb) return;
-  if (roomChannel) {
-    try { sb.removeChannel(roomChannel); } catch (_) {}
-  }
+  if (roomChannel) { try { sb.removeChannel(roomChannel); } catch (_) {} }
 
-  roomChannel = sb.channel("unseen-room:" + roomId, {
-    config: { broadcast: { self: false } }
-  })
+  roomChannel = sb.channel("unseen-room:" + roomId, { config: { broadcast: { self: false } } })
     .on("broadcast", { event: "msg" }, ({ payload }) => {
       if (!payload || payload.sender_id === currentUserId) return;
-      appendChatBubble(payload.text || "", "them", payload.media_url || null);
+      appendChatBubble(payload.text || "", "them", payload.media_url || null, payload.id);
+      roomChannel?.send({ type: "broadcast", event: "seen", payload: { id: payload.id } });
+    })
+    .on("broadcast", { event: "typing" }, ({ payload }) => {
+      if (payload?.id === currentUserId) return;
+      document.getElementById("typingBar").textContent = "Stranger is typing...";
+      clearTimeout(typingTimer);
+      typingTimer = setTimeout(() => { document.getElementById("typingBar").textContent = ""; }, 1400);
+    })
+    .on("broadcast", { event: "seen" }, ({ payload }) => {
+      if (payload?.id) markSeen(payload.id);
     })
     .subscribe();
 }
 
+function reconnectRoom() {
+  if (!currentRoomId) {
+    appendSystemMsg("No active room to reconnect.");
+    return;
+  }
+  joinRoomChannel(currentRoomId);
+}
+
 async function findStranger() {
+  if (!document.getElementById("agree18").checked) {
+    alert("Please confirm the 18+ safety notice before matching.");
+    return;
+  }
   const uid = await ensureAuthUser();
   if (!sb) {
     jumpToChat("Offline demo mode");
-    appendSystemMsg("Realtime client unavailable.");
+    appendSystemMsg("Realtime backend unavailable.");
     return;
   }
 
   jumpToChat("Searching for a stranger...");
-  appendSystemMsg("Looking for an available match...");
+  appendSystemMsg(`Searching (${selectedVibe} vibe)...`);
   stopMatching();
 
   const { data: roomId, error } = await sb.rpc("find_match", {
@@ -836,7 +954,7 @@ async function findStranger() {
     return;
   }
 
-  if (roomId) {
+  if (roomId && !getBlocked().includes(roomId)) {
     const { data: roomRow } = await sb
       .from("rooms")
       .select("id, status, user1_id, user2_id")
@@ -850,17 +968,12 @@ async function findStranger() {
   }
 
   waitChannel = sb.channel("unseen-wait:" + uid)
-    .on(
-      "postgres_changes",
-      { event: "UPDATE", schema: "public", table: "rooms" },
-      (payload) => {
-        const r = payload.new;
-        if (r && r.status === "active" && (r.user1_id === uid || r.user2_id === uid)) {
-          joinRoomChannel(r.id);
-        }
+    .on("postgres_changes", { event: "UPDATE", schema: "public", table: "rooms" }, (payload) => {
+      const r = payload.new;
+      if (r && r.status === "active" && (r.user1_id === uid || r.user2_id === uid) && !getBlocked().includes(r.id)) {
+        joinRoomChannel(r.id);
       }
-    )
-    .subscribe();
+    }).subscribe();
 
   matchPollTimer = setInterval(async () => {
     const { data } = await sb
@@ -871,31 +984,36 @@ async function findStranger() {
       .order("created_at", { ascending: false })
       .limit(1);
 
-    if (data?.[0]?.id) {
+    if (data?.[0]?.id && data[0].id !== currentRoomId && !getBlocked().includes(data[0].id)) {
       joinRoomChannel(data[0].id);
     }
   }, 2500);
 }
 
-async function sendMessage() {
+async function sendMessage(overrideText = null) {
   const input = document.getElementById("messageInput");
-  const value = input.value.trim();
+  const value = (overrideText !== null ? overrideText : input.value).trim();
   if (!value) return;
 
   const uid = await ensureAuthUser();
-  appendChatBubble(value, "me");
-  input.value = "";
+  const msgId = "m_" + Date.now() + Math.random().toString(36).slice(2, 5);
+  appendChatBubble(value, "me", null, msgId);
+  if (overrideText === null) input.value = "";
 
   if (roomChannel && currentRoomId) {
     roomChannel.send({
       type: "broadcast",
       event: "msg",
-      payload: { id: "m_" + Date.now(), sender_id: uid, text: value }
+      payload: { id: msgId, sender_id: uid, text: sanitizeText(value) }
     });
   }
 }
 
-// 7) EXIF Strip & Blur Photo Sending
+function sendQuick(text) {
+  sendMessage(text);
+}
+
+// 8) EXIF Strip & Blur Photo
 function stripExifAndCompress(file) {
   return new Promise((resolve) => {
     const img = new Image();
@@ -918,25 +1036,27 @@ document.getElementById("photoInput").addEventListener("change", async (e) => {
   const file = e.target.files?.[0];
   if (!file) return;
   const uid = await ensureAuthUser();
+  const msgId = "p_" + Date.now();
   const cleanUrl = await stripExifAndCompress(file);
-  appendChatBubble("", "me", cleanUrl);
+  appendChatBubble("", "me", cleanUrl, msgId);
   if (roomChannel && currentRoomId) {
     roomChannel.send({
       type: "broadcast",
       event: "msg",
-      payload: { id: "p_" + Date.now(), sender_id: uid, text: "", media_url: cleanUrl }
+      payload: { id: msgId, sender_id: uid, text: "", media_url: cleanUrl }
     });
   }
   e.target.value = "";
 });
 
-// 8) Report Current Room
+// 9) Report & Block
 async function reportCurrentRoom() {
   if (!currentRoomId) {
     appendSystemMsg("No active room to report.");
     return;
   }
   const uid = await ensureAuthUser();
+  addBlocked(currentRoomId);
   if (sb) {
     try {
       await sb.from("reports").insert({
@@ -946,22 +1066,24 @@ async function reportCurrentRoom() {
       });
     } catch (_) {}
   }
-  appendSystemMsg("Reported. Finding another stranger...");
   currentRoomId = null;
-  if (roomChannel && sb) {
-    try { sb.removeChannel(roomChannel); } catch (_) {}
-    roomChannel = null;
-  }
+  if (roomChannel && sb) { try { sb.removeChannel(roomChannel); } catch (_) {} roomChannel = null; }
   document.getElementById("chatStatus").textContent = "● Disconnected";
+  appendSystemMsg("Reported & blocked. Tap Next to find another stranger.");
 }
 
-// 9) Event Listeners
-document.getElementById("messageInput").addEventListener("keydown", function(event) {
-  if (event.key === "Enter") sendMessage();
+// 10) Listeners
+document.getElementById("messageInput").addEventListener("keydown", (e) => {
+  if (e.key === "Enter") sendMessage();
 });
-
-document.getElementById("authModal").addEventListener("click", function(event) {
-  if (event.target === this) closeModal();
+document.getElementById("messageInput").addEventListener("input", () => {
+  roomChannel?.send({ type: "broadcast", event: "typing", payload: { id: currentUserId } });
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && currentRoomId) findStranger();
+});
+document.getElementById("authModal").addEventListener("click", function(e) {
+  if (e.target === this) closeModal();
 });
 
 if (sb) {
